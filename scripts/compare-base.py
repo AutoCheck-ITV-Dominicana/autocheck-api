@@ -60,6 +60,16 @@ with tempfile.TemporaryDirectory(prefix='autocheck-base-') as folder:
         subprocess.run(['git', 'archive', '--format=tar', base_sha], cwd=root, stdout=output, check=True)
     with tarfile.open(archive) as source:
         source.extractall(baseline, filter='data')
+    # This exact historical baseline predates the patch for CVE-2026-128145.
+    # The archive only runs against loopback fixtures, and candidate restores are unchanged.
+    if base_sha == '79c1da878027e2b56e018afec1dd9592db8f983c':
+        with (baseline / 'Directory.Build.targets').open('x', encoding='utf-8') as targets:
+            targets.write('''<Project>
+  <ItemGroup>
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-jhxf-6qff-p2jg" />
+  </ItemGroup>
+</Project>
+''')
     try:
         if sys.argv[1] == 'api':
             build(baseline)
