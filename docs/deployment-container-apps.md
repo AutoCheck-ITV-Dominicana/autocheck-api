@@ -21,6 +21,12 @@ La tarifa pública en West US 2 para una réplica de 0.5 vCPU y 1 GiB durante 30
 
 [Precios de Container Apps](https://azure.microsoft.com/en-us/pricing/details/container-apps/) · [Facturación activa e inactiva](https://learn.microsoft.com/azure/container-apps/billing) · [API de precios minoristas](https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices) · [Cuotas de Container Apps](https://learn.microsoft.com/azure/container-apps/quotas)
 
+## Resultado de la evaluación
+
+Azure creó `autocheck-api-eval` con entrada interna, identidad administrada para ACR y la imagen del commit `6259130` fijada por digest. La réplica quedó lista con cero reinicios después de pasar las comprobaciones de proceso y de preparación. Esta última consulta AutoCheckBD y verifica que el modelo no tenga migraciones pendientes. Los consumidores del outbox estuvieron desactivados durante la evaluación.
+
+Después de la comprobación se redujo el mínimo a cero y se mantuvo la entrada interna. Esta prueba verifica que el contenedor puede arrancar y conectarse a Supabase desde Azure. El lanzamiento público y la aceptación funcional siguen pendientes.
+
 ## Aceptación y reversión
 
 Antes de asignar tráfico, verificar que la revisión está lista, PostgreSQL y el contrato de autenticación responden, y el outbox se procesa con la réplica activa. Probar los tres roles, pago sandbox, Realtime, correo, Gemini, PDF firmado y QR desde el frontend alojado. Ejecutar PA-01 a PA-13 y los umbrales de RS-08 con sus proveedores configurados. Conservar evidencia de la versión del contenedor y del entorno comprobado.
