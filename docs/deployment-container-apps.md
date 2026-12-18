@@ -1,5 +1,7 @@
 # Evaluación de Azure Container Apps para AutoCheck
 
+**Actualización 18/12/2026:** App Service B1 fue provisionado correctamente en East US 2. Consultar el [despliegue vigente en Azure App Service](deployment-app-service.md). Esta evaluación conserva el historial de Container Apps.
+
 ## Decisión y trazabilidad
 
 El 16 de diciembre de 2026 Azure for Students rechazó la creación de un plan Linux B1 en West US 2 por cuota cero. La solicitud de subir el límite a una instancia fue rechazada y el portal indicó que la suscripción no es elegible para ampliar esa cuota mediante soporte. La misma suscripción permitió crear el entorno `cae-autocheck-prod` con perfil Consumption en West US 2.
