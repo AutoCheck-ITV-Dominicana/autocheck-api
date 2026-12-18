@@ -10,8 +10,9 @@ Se evalúa ejecutar el contenedor .NET 10 en Azure Container Apps con un perfil 
 
 - Usar West US 2 para mantener la API cerca de AutoCheckBD, en `us-west-2`.
 - Publicar la imagen Linux amd64 por SHA en Azure Container Registry. Configurar acceso de lectura por identidad administrada y dejar deshabilitado el usuario administrador del registro.
-- Usar una réplica como mínimo y máximo para la primera validación con 0.5 vCPU y 1 GiB de memoria. Los procesos de fondo procesan el outbox y consolidan métricas incluso sin solicitudes HTTP. Subir recursos solo si las mediciones lo requieren.
+- Mantener una réplica como mínimo durante toda la operación, incluso después de la aceptación, con `Workers__Enabled=true`. Para la primera validación usar máximo una réplica con 0.5 vCPU y 1 GiB de memoria. Los procesos de fondo procesan el outbox y consolidan métricas incluso sin solicitudes HTTP. Subir recursos solo si las mediciones lo requieren.
 - Configurar HTTPS, puerto interno 8080, comprobación de proceso en `/health` y comprobación de base y migraciones en `/health/ready`. Guardar credenciales del runtime en secretos de Container Apps, usando un rol PostgreSQL acotado y TLS verificado.
+- Configurar `Supabase__RealtimePrivate=true` como variable de entorno del contenedor, deshabilitar el acceso público a canales en Supabase y aplicar las políticas de autorización de Realtime. El frontend debe suscribirse con privacidad habilitada y probar la recepción autenticada y el rechazo de suscripciones públicas antes de asignar tráfico. Véase README.
 - Vincular `https://autocheck-fe-chi.vercel.app` como origen web y destino QR. Pasar a Vercel la URL estable de la API, después de verificar el candidato en la nube.
 - El equipo autorizó AutoCheckBD, que también se usaba para desarrollo. La consulta de solo lectura confirmó las 15 migraciones de este candidato. Verificar el destino y disponer de respaldo antes de futuras migraciones. Mantener el pago simulado y los certificados en alcance académico.
 
@@ -29,8 +30,8 @@ Después de la comprobación se redujo el mínimo a cero y se mantuvo la entrada
 
 ## Aceptación y reversión
 
-Antes de asignar tráfico, verificar que la revisión está lista, PostgreSQL y el contrato de autenticación responden, y el outbox se procesa con la réplica activa. Probar los tres roles, pago sandbox, Realtime, correo, Gemini, PDF firmado y QR desde el frontend alojado. Ejecutar PA-01 a PA-13 y los umbrales de RS-08 con sus proveedores configurados. Conservar evidencia de la versión del contenedor y del entorno comprobado.
+Antes de asignar tráfico, verificar que la revisión está lista, PostgreSQL y el contrato de autenticación responden, y el outbox se procesa con la réplica activa. Antes de abrir el servicio, restablecer el mínimo de una réplica, habilitar los workers y confirmar la invalidación privada de extremo a extremo. Probar los tres roles, pago sandbox, Realtime, correo, Gemini, PDF firmado y QR desde el frontend alojado. Ejecutar PA-01 a PA-13 y los umbrales de RS-08 con sus proveedores configurados. Conservar evidencia de la versión del contenedor y del entorno comprobado.
 
-Para revertir la aplicación, reasignar tráfico a la revisión anterior compatible. Las migraciones aditivas siguen el procedimiento separado de respaldo y recuperación de PostgreSQL.
+Registrar el modo de revisión y el digest de la imagen anterior antes de desplegar. En modo único, reversión mediante redespliegue de la imagen anterior compatible fijada por digest, esperando que la revisión quede lista antes de servir tráfico. En modo múltiple, mantener la revisión anterior compatible activa, validar la nueva y reasignar el 100 % del tráfico a la anterior si se revierte. Desactivar la revisión descartada tras confirmar la recuperación. Las migraciones aditivas siguen el procedimiento separado de respaldo y recuperación de PostgreSQL.
 
 [Revisiones en Container Apps](https://learn.microsoft.com/azure/container-apps/revisions) · [Comprobaciones de salud](https://learn.microsoft.com/azure/container-apps/health-probes)
