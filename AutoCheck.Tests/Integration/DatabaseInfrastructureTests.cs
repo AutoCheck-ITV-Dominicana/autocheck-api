@@ -12,11 +12,11 @@ public sealed class DatabaseInfrastructureTests : DatabaseTest
     [IntegrationFact]
     public async Task ConnectivityProbeExercisesEFCRUDWithoutPersistingRows()
     {
-        var before = await WithDb(db => db.Catalog.CountAsync());
+        var before = await WithDb(db => db.Centers.CountAsync());
         var result = await WithDb(db => DatabaseConnectivity.Verify(db, default));
         Assert.True(result.CrudRolledBack);
         Assert.Equal(0, result.PendingMigrations);
-        Assert.Equal(before, await WithDb(db => db.Catalog.CountAsync()));
+        Assert.Equal(before, await WithDb(db => db.Centers.CountAsync()));
     }
 
     [IntegrationFact]
