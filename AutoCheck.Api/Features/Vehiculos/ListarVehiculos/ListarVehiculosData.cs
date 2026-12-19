@@ -18,7 +18,9 @@ public sealed class Data(AutoCheckDb db, AppActor actor) : IData
         {
             ordered = settings.Descending ? q.OrderByDescending(x => x.Id) : q.OrderBy(x => x.Id);
         }
-        var items = await ordered.Skip((settings.Page - 1) * settings.Size).Take(settings.Size).Select(x => new VehicleResponse(x.Id, x.Plate, x.Vin, x.Year, x.ModelId, x.ColorId, x.Version, x.ArchivedAt)).ToArrayAsync(ct);
+        var rows = await VehicleCatalog.WithLabels(db, ordered.Skip((settings.Page - 1) * settings.Size).Take(settings.Size))
+            .ToArrayAsync(ct);
+        var items = rows.Select(x => VehicleSupport.Response(x.Vehicle) with { Catalogo = x.Labels });
         return new(items.ToImmutableArray(), settings.Page, null);
     }
 

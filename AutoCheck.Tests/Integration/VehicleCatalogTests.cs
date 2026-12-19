@@ -1,0 +1,65 @@
+// AutoCheck / INTEC | SRS 1.1 | Source history: Git.
+
+using System.Net;
+using System.Net.Http.Json;
+using AutoCheck.Api.Features.Vehiculos.Common;
+using AutoCheck.Api.Features.Vehiculos.ConsultarCatalogo;
+using AutoCheck.Api.Features.Vehiculos.SolicitarCatalogo;
+using AutoCheck.Api.Infrastructure;
+using AutoCheck.Api.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace AutoCheck.Tests.Integration;
+
+[Trait("Category", "Integration")]
+public sealed class VehicleCatalogTests : DatabaseTest
+{
+    [IntegrationFact]
+    public async Task CitizenCanSelectNewlyPublishedModelAndSeeItsNames()
+    {
+        const string requests = "/api/catalogos/solicitudes";
+        var brand = Guid.Parse("20000000-0000-0000-0000-000000000001");
+        var color = Guid.Parse("20000000-0000-0000-0000-000000000003");
+        var payload = new CatalogRequestInput("modelos", "Raíze", brand, null);
+        var created = await Submit(Citizen, payload);
+        Assert.Equal("PENDIENTE", created.Estado);
+        Assert.Equal(created.Id, (await Submit(Citizen, payload)).Id);
+        using var forbidden = await Inspector.GetAsync(requests);
+        Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+
+        var modelId = Guid.NewGuid();
+        var before = await Citizen.GetFromJsonAsync<PageResponse<CatalogResponse>>($"/api/catalogos/modelos?padreId={brand}&q=raize");
+        Assert.Empty(before!.Items);
+        using var rejected = await Citizen.PostAsJsonAsync("/api/vehiculos", new VehicleRequest("CAT124", "JH4KA8260MC000125", 2024, modelId, color));
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+
+        await WithDb(async db =>
+        {
+            db.Catalog.Add(new CatalogItem { Id = modelId, Type = "modelos", ParentId = brand, Name = "Raíze", SearchName = "raize" });
+            var request = await db.CatalogRequests.SingleAsync(x => x.Id == created.Id);
+            request.Status = "DISPONIBLE";
+            request.CatalogItemId = modelId;
+            return await db.SaveChangesAsync();
+        });
+        var available = await Citizen.GetFromJsonAsync<PageResponse<CatalogRequestResponse>>($"{requests}?id={created.Id}");
+        Assert.Equal(modelId, Assert.Single(available!.Items).Opcion?.Id);
+        var models = await Citizen.GetFromJsonAsync<PageResponse<CatalogResponse>>($"/api/catalogos/modelos?padreId={brand}&q=RAIZE");
+        Assert.Equal(modelId, Assert.Single(models!.Items).Id);
+
+        using var saved = await Citizen.PostAsJsonAsync("/api/vehiculos", new VehicleRequest("CAT124", "JH4KA8260MC000125", 2024, modelId, color));
+        Assert.Equal(HttpStatusCode.Created, saved.StatusCode);
+        var vehicle = await saved.Content.ReadFromJsonAsync<VehicleResponse>();
+        var detail = await Citizen.GetFromJsonAsync<VehicleResponse>($"/api/vehiculos/{vehicle!.Id}");
+        Assert.Equal("Raíze", detail!.Catalogo?.Modelo);
+        Assert.Equal("Blanco", detail.Catalogo?.Color);
+        var list = await Citizen.GetFromJsonAsync<PageResponse<VehicleResponse>>("/api/vehiculos?matricula=CAT124");
+        Assert.Equal(brand, Assert.Single(list!.Items).Catalogo?.MarcaId);
+    }
+
+    private static async Task<CatalogRequestResponse> Submit(HttpClient client, CatalogRequestInput input)
+    {
+        using var result = await client.PostAsJsonAsync("/api/catalogos/solicitudes", input);
+        result.EnsureSuccessStatusCode();
+        return (await result.Content.ReadFromJsonAsync<CatalogRequestResponse>())!;
+    }
+}

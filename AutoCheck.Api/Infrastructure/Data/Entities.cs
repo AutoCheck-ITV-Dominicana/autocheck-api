@@ -43,6 +43,31 @@ public sealed class CatalogItem
     public string Type { get; set; } = "";
     public string Name { get; set; } = "";
     public Guid? ParentId { get; set; }
+    public string? SearchName { get; set; }
+    public bool Active { get; set; } = true;
+    public long? FleetCount { get; set; }
+    public long? FleetAutos { get; set; }
+    public long? FleetJeeps { get; set; }
+    public string? SourceBatch { get; set; }
+    public string? Source { get; set; }
+    public DateOnly? SourceDate { get; set; }
+}
+
+public sealed class CatalogRequest
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid OwnerId { get; set; }
+    public string Type { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string SearchName { get; set; } = "";
+    public Guid? BrandId { get; set; }
+    public string? BrandName { get; set; }
+    public string BrandKey { get; set; } = "";
+    public string Status { get; set; } = "PENDIENTE";
+    public string? Reason { get; set; }
+    public Guid? CatalogItemId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? ReviewedAt { get; set; }
 }
 
 public sealed class Vehicle
