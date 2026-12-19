@@ -87,6 +87,11 @@
         "resolved": "1.6.1",
         "contentHash": "4H/f2uYJOZ+YObZjpY9ABrKZI+JNw3uizp6oMzTXwDw6F+2qIPhpRl/1t68O/6e98+vqNiYGu+lswmwdYUy3gg=="
       },
+      "empira.License": {
+        "type": "Transitive",
+        "resolved": "7.0.0",
+        "contentHash": "2jIKI2POPgf0LU7whschdoB2XCicGIbMBIxRdKCCMWC+4cMSRvuJBHSJhEA++G2gaz2jf3YbNkn9f0/lHM1d7Q=="
+      },
       "FluentValidation": {
         "type": "Transitive",
         "resolved": "12.2.0",
@@ -681,11 +686,12 @@
       },
       "PDFsharp": {
         "type": "Transitive",
-        "resolved": "6.2.2",
-        "contentHash": "azgX2bTtQhhGyw2dfTph4rzqFR50BDD3KiPRedNg4cPwZMrVDeQ/D0lH2oIBbTbzWVmRIyTNJTeN9ux1XUdltg==",
+        "resolved": "6.5.1",
+        "contentHash": "qKeMhMOBGkE5RODLFATLsH8aeDHgHNvxryHzLxH9cEzMH9j4TJkM2c30L81bJwxfdg235IJlcqzwdE9KZcoYgQ==",
         "dependencies": {
-          "Microsoft.Extensions.Logging": "8.0.1",
-          "System.Security.Cryptography.Pkcs": "8.0.1"
+          "Microsoft.Extensions.Logging.Abstractions": "8.0.3",
+          "System.Security.Cryptography.Pkcs": "8.0.2",
+          "empira.License": "7.0.0"
         }
       },
       "QRCoder": {
@@ -815,7 +821,7 @@
           "MongoDB.Driver": "[3.13.0, )",
           "MongoDB.EntityFrameworkCore": "[10.0.5, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.3, )",
-          "PDFsharp": "[6.2.2, )",
+          "PDFsharp": "[6.5.1, )",
           "QRCoder": "[1.7.0, )",
           "Scalar.AspNetCore": "[2.20.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.14, )"
