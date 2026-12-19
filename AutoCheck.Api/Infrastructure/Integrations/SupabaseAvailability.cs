@@ -33,7 +33,20 @@ public sealed class SupabaseAvailability(HttpClient http, IConfiguration config)
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
         }
 
-        request.Content = JsonContent.Create(new { messages = new[] { new { topic = "disponibilidad:" + centerId, @event = "actualizada", payload = new { centroId = centerId } } } });
+        var privateChannel = config.GetValue<bool>("Supabase:RealtimePrivate");
+        request.Content = JsonContent.Create(new
+        {
+            messages = new[]
+            {
+                new
+                {
+                    topic = "disponibilidad:" + centerId,
+                    @event = "actualizada",
+                    @private = privateChannel,
+                    payload = new { centroId = centerId }
+                }
+            }
+        });
         using var response = await http.SendAsync(request, ct);
         response.EnsureSuccessStatusCode();
     }

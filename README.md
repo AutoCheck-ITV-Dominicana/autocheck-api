@@ -49,6 +49,7 @@ La primera cuenta administrativa se vincula a una identidad **ya creada y verifi
 | `ConnectionStrings__PostgresMigrations` | Conexión privilegiada separada, solo para migraciones/CLI EF. Nunca se usa para atender HTTP. |
 | `Supabase__Url`, `Supabase__PublishableKey` | Identidad; JWT firmados y claves JWKS rotativas. |
 | `Supabase__SecretKey` | Publicación REST de disponibilidad, solo en el servidor. |
+| `Supabase__RealtimePrivate` | Usar `true` con canales privados, suscripción privada en el frontend y políticas de autorización de Realtime. Predeterminado: `false`. |
 | `MongoDb__ConnectionString` | Copia asíncrona en `AutoCheckReports.Reports`. |
 | `Smtp__Host`, `Smtp__Port`, `Smtp__Transport` | Servidor SMTP con STARTTLS obligatorio o TLS directo. |
 | `Smtp__Username`, `Smtp__Password`, `Smtp__From`, `Smtp__SenderName` | Credencial Mail Send y remitente verificado para confirmaciones/cancelaciones; ver guía SMTP. |
