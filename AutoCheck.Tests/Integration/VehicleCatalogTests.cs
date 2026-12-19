@@ -54,6 +54,19 @@ public sealed class VehicleCatalogTests : DatabaseTest
         Assert.Equal("Blanco", detail.Catalogo?.Color);
         var list = await Citizen.GetFromJsonAsync<PageResponse<VehicleResponse>>("/api/vehiculos?matricula=CAT124");
         Assert.Equal(brand, Assert.Single(list!.Items).Catalogo?.MarcaId);
+
+        await WithDb(async db =>
+        {
+            var model = await db.Catalog.SingleAsync(x => x.Id == modelId);
+            model.Active = false;
+            return await db.SaveChangesAsync();
+        });
+        var repeated = await Submit(Citizen, payload);
+        Assert.Equal(created.Id, repeated.Id);
+        Assert.Equal("PENDIENTE", repeated.Estado);
+        Assert.Null(repeated.CatalogoId);
+        var pending = await Citizen.GetFromJsonAsync<PageResponse<CatalogRequestResponse>>(requests);
+        Assert.Equal(created.Id, Assert.Single(pending!.Items).Id);
     }
 
     private static async Task<CatalogRequestResponse> Submit(HttpClient client, CatalogRequestInput input)

@@ -65,7 +65,7 @@ public static class CatalogRequestEndpoints
             var previous = await FindPrevious(db, actor.Id, input.Tipo, key, brandKey, match?.Id, ct);
             if (previous is not null)
             {
-                return (200, Response(previous), null);
+                return (200, PreviousResponse(previous, match?.Id), null);
             }
             var row = new CatalogRequest
             {
@@ -84,8 +84,15 @@ public static class CatalogRequestEndpoints
         string brandKey, Guid? match, CancellationToken ct) =>
         db.CatalogRequests.Where(x => x.OwnerId == owner && x.Type == type &&
                 x.SearchName == nameKey && x.BrandKey == brandKey && (x.Status == "PENDIENTE" ||
-                    (match != null && x.CatalogItemId == match && x.Status == "DISPONIBLE")))
+                    (x.Status == "DISPONIBLE" && ((match != null && x.CatalogItemId == match) ||
+                        !db.Catalog.Any(item => item.Id == x.CatalogItemId && item.Active &&
+                            (item.Type != "modelos" || db.Catalog.Any(brand => brand.Id == item.ParentId && brand.Active)))))))
             .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).FirstOrDefaultAsync(ct);
+
+    private static CatalogRequestResponse PreviousResponse(CatalogRequest previous, Guid? match) =>
+        previous.Status == "DISPONIBLE" && previous.CatalogItemId != match
+            ? Response(previous) with { Estado = "PENDIENTE", CatalogoId = null }
+            : Response(previous);
 
     private static void Validate(CatalogRequestInput input)
     {
