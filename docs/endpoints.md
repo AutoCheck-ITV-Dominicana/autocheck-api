@@ -82,7 +82,7 @@ Los PATCH de perfil, acceso y vehículo aceptan `version` opcional. Cuando se en
 |---|---|---|---|
 | usuarios | rol, activo, incluirArchivados, nombre | id (asc), nombre | no |
 | vehículos propios | matricula, incluirArchivados | id (asc), matricula | no |
-| catálogos | padreId | nombre (asc) | no |
+| catálogos | padreId; q (marcas, modelos, colores, máx. 80 caracteres) | nombre (asc); frecuencia (solo marcas y colores) | no |
 | certificados propios | vehiculoId, estado PENDIENTE/EMITIDO, desdeUtc, hastaUtc | emisionUtc (desc), desempate id | sí |
 | auditorías globales | desdeUtc, hastaUtc, operacion, entidad, actorId | fechaUtc (desc), desempate id | sí |
 | historial autorizado | estado ABIERTA/CERRADA, resultado Aprobado/Rechazado, desde/hasta locales de inicio | cierreUtc (desc), desempate id | sí |

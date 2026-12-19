@@ -13,6 +13,8 @@ Texto propuesto para SAIP. «Para el proyecto académico AutoCheck del INTEC, so
 
 Revisar fuente, condiciones de reutilización, corte, cobertura, coincidencias y registros afectados. El archivo conserva conteos separados de automóviles y jeeps. Los modelos requieren una marca ya publicada o incluida en el mismo lote. La clave normalizada conserva los UUID ya existentes.
 
+En entornos sin el lanzador de Windows, sustituir `py` por `python3` en todos los comandos de publicación y revisión. Por ejemplo, `python3 -m pip install "psycopg[binary]>=3.2,<4"` y `python3 scripts/import-vehicle-catalog.py --pendientes`.
+
 Aplicar las migraciones EF primero. Desde la raíz del backend, con Python 3 y el DSN de mantenimiento configurado en `AUTOCHECK_CATALOGO_DSN`, utilizar el modo de simulación y revisar el resultado antes de pasar `--aplicar`.
 
 ```powershell
