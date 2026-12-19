@@ -10,6 +10,9 @@ internal static class VehicleCatalog
     internal const string LockKey = "vehicle-catalog";
     internal static bool Contains(string type) => type is "marcas" or "modelos" or "colores";
 
+    internal static bool ValidName(string name) => name.Any(char.IsLetterOrDigit)
+        && name.All(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '.' or '/' or '+' or '(' or ')' or '&' or '\'');
+
     internal static string Normalize(string value)
     {
         var letters = value.Normalize(NormalizationForm.FormD)

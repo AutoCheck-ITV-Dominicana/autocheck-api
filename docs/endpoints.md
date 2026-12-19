@@ -19,6 +19,7 @@ SRS 1.1. Los esquemas exactos de entrada y salida se publican en `/openapi/v1.js
 | GET | `/api/catalogos/{tipo}` | IU-01 | 200, 400, 401, 403, 404, 409, 503 |
 | GET | `/api/catalogos/solicitudes` | IU-01 | 200, 400, 401, 403, 404, 409, 503 |
 | POST | `/api/catalogos/solicitudes` | IU-01 | 200, 400, 401, 403, 404, 409, 503 |
+| POST | `/api/catalogos/entradas` | IU-03 / RS-03 | 201, 400, 401, 403, 409, 503 |
 | GET | `/api/vehiculos/{id}/historial` | CU-10 / PA-10 / RS-08 | 200, 400, 401, 403, 404, 409, 503 |
 | POST | `/api/inspecciones/{id}/certificado` | CU-06 / PA-06b,c | 202, 400, 401, 403, 404, 409, 503, 200 |
 | GET | `/api/auditorias` | CU-13 / PA-13a,b | 200, 400, 401, 403, 404, 409, 503 |

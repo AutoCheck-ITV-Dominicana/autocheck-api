@@ -102,7 +102,7 @@ public static class CatalogRequestEndpoints
         if (input.Tipo is not ("modelos" or "colores") || name.Length is < 1 or > 80 ||
             (model && (input.MarcaId is null) == string.IsNullOrWhiteSpace(brandName)) ||
             (!model && (input.MarcaId is not null || brandName is not null)) ||
-            brandName?.Length > 80 || !ValidName(name) || (brandName is not null && !ValidName(brandName)))
+            brandName?.Length > 80 || !VehicleCatalog.ValidName(name) || (brandName is not null && !VehicleCatalog.ValidName(brandName)))
         {
             throw ApiContract.Invalid("Indica el modelo y su marca, o el nombre del color.");
         }
@@ -126,8 +126,6 @@ public static class CatalogRequestEndpoints
         return (brand?.Id, name, VehicleCatalog.Normalize(name ?? ""));
     }
 
-    private static bool ValidName(string name) => name.Any(char.IsLetterOrDigit)
-        && name.All(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '.' or '/' or '+' or '(' or ')' or '&' or '\'');
     private static CatalogRequestResponse Response(CatalogRequest row) =>
         new(row.Id, row.Type, row.Name, row.BrandName, row.Status, row.CatalogItemId, row.Reason);
 }

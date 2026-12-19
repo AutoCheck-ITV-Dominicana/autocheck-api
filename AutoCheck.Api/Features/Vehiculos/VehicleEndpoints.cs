@@ -2,6 +2,7 @@
 
 using AutoCheck.Api.Features.Vehiculos.ActualizarVehiculo;
 using AutoCheck.Api.Features.Vehiculos.ConsultarCatalogo;
+using AutoCheck.Api.Features.Vehiculos.CrearEntradaCatalogo;
 using AutoCheck.Api.Features.Vehiculos.ListarVehiculos;
 using AutoCheck.Api.Features.Vehiculos.ObtenerVehiculo;
 using AutoCheck.Api.Features.Vehiculos.RegistrarVehiculo;
@@ -16,6 +17,7 @@ public static class VehicleEndpoints
     {
         routes.MapConsultarCatalogo();
         routes.MapCatalogRequests();
+        routes.MapCrearEntradaCatalogo();
         var g = routes.MapGroup("/api/vehiculos").WithTags("Vehiculos").RequireAuthorization("SesionActiva");
         g.MapListarVehiculos();
         AutoCheck.Api.Features.Vehiculos.ArchivarVehiculo.ArchivarVehiculoEndpoint.MapArchivarVehiculo(g);

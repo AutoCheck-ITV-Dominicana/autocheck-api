@@ -25,6 +25,10 @@ py scripts/import-vehicle-catalog.py --lote data/catalogo/rd-2025-v1.csv --aplic
 
 Guardar el lote previo y, para una corrección, publicar otro CSV con los valores anteriores y `activo=false` para las entradas que deban salir del selector. El importador conserva las referencias de los vehículos y registra el resultado de cada publicación que produjo cambios. Las solicitudes asociadas a una opción retirada vuelven a mostrarse pendientes en el portal hasta que la opción se reactive o se revise.
 
+## Registrar opciones en el portal
+
+Un administrador global puede abrir **Catálogo vehicular** en el menú de administración, elegir marca, modelo o color y guardar el nombre. Para un modelo debe seleccionar una marca activa. La opción queda disponible de inmediato y la API registra el administrador que la creó. Las solicitudes pendientes que coinciden con el nombre normalizado y con la marca, cuando corresponda, pasan a «Disponible».
+
 ## Revisar solicitudes
 
 ```powershell
