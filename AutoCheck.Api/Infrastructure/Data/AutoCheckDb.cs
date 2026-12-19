@@ -13,6 +13,7 @@ public sealed class AutoCheckDb(DbContextOptions<AutoCheckDb> options, IHttpCont
     public DbSet<AppSession> Sessions => Set<AppSession>();
     public DbSet<PasswordResetOperation> PasswordResets => Set<PasswordResetOperation>();
     public DbSet<CatalogItem> Catalog => Set<CatalogItem>();
+    public DbSet<CatalogRequest> CatalogRequests => Set<CatalogRequest>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<Center> Centers => Set<Center>();
     public DbSet<Ramp> Ramps => Set<Ramp>();
@@ -75,6 +76,22 @@ public sealed class AutoCheckDb(DbContextOptions<AutoCheckDb> options, IHttpCont
         modelBuilder.Entity<PasswordResetOperation>().Property(x => x.State).HasMaxLength(24);
         modelBuilder.Entity<PasswordResetOperation>().ToTable(table => table.HasCheckConstraint("valid_password_reset_state",
             "(\"State\" = 'PENDING' AND \"Finished\" IS NULL) OR (\"State\" IN ('COMPLETED', 'REJECTED', 'REVOKED_UNCERTAIN') AND \"Finished\" IS NOT NULL)"));
+        modelBuilder.Entity<CatalogItem>(catalog =>
+        {
+            catalog.Property(x => x.Active).HasDefaultValue(true);
+            catalog.Property(x => x.SearchName).HasMaxLength(160);
+            catalog.HasIndex(x => new { x.Type, x.ParentId, x.SearchName })
+                .IsUnique().AreNullsDistinct(false).HasFilter("\"SearchName\" IS NOT NULL");
+        });
+        modelBuilder.Entity<CatalogRequest>(request =>
+        {
+            request.HasOne<UserAccount>().WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Restrict);
+            request.HasOne<CatalogItem>().WithMany().HasForeignKey(x => x.CatalogItemId).OnDelete(DeleteBehavior.Restrict);
+            request.HasOne<CatalogItem>().WithMany().HasForeignKey(x => x.BrandId).OnDelete(DeleteBehavior.Restrict);
+            request.HasIndex(x => new { x.OwnerId, x.CreatedAt, x.Id });
+            request.HasIndex(x => new { x.OwnerId, x.Type, x.SearchName, x.BrandKey })
+                .IsUnique().HasFilter("\"Status\" = 'PENDIENTE'");
+        });
         modelBuilder.Entity<Vehicle>().HasIndex(x => x.Vin).IsUnique();
         modelBuilder.Entity<Vehicle>().HasIndex(x => x.Plate).IsUnique();
         modelBuilder.Entity<Vehicle>().HasIndex(x => x.OwnerId);

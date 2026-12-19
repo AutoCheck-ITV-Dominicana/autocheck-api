@@ -34,6 +34,13 @@ REVOKE ALL ON ALL FUNCTIONS IN SCHEMA autocheck FROM PUBLIC, anon, authenticated
 GRANT USAGE ON SCHEMA autocheck TO autocheck_api;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA autocheck TO autocheck_api;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA autocheck TO autocheck_api;
+REVOKE INSERT, UPDATE, DELETE ON autocheck."CatalogItem" FROM autocheck_api;
+DO $$
+BEGIN
+    IF to_regclass('autocheck."CatalogRequest"') IS NOT NULL THEN
+        REVOKE UPDATE, DELETE ON autocheck."CatalogRequest" FROM autocheck_api;
+    END IF;
+END $$;
 REVOKE UPDATE, DELETE ON autocheck."AuditEvent", autocheck."InspectionRule" FROM autocheck_api;
 REVOKE DELETE ON autocheck."UserAccount", autocheck."Vehicle", autocheck."Certificate", autocheck."PasswordResetOperation" FROM autocheck_api;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA autocheck TO autocheck_api;

@@ -15,7 +15,7 @@ public sealed class Data(AutoCheckDb db, AppActor actor, Mutation mutation) : ID
             await db.LockAsync("vehicle:" + id, ct);
             var v = await db.Vehicles.SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw ApiContract.Missing();
             var active = await db.Users.AnyAsync(x => x.Id == actor.Id && x.Active && x.ArchivedAt == null, ct);
-            validate(new Snapshot(v.OwnerId, v.Version, v.ArchivedAt, active, await CatalogValid(db, r, ct)));
+            validate(new Snapshot(v.OwnerId, v.Version, v.ArchivedAt, active, await CatalogValid(db, r, ct, v)));
             v.Version++;
             Apply(v, r);
             return (200, Response(v), (string?)null);

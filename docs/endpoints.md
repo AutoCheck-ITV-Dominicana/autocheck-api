@@ -17,6 +17,8 @@ SRS 1.1. Los esquemas exactos de entrada y salida se publican en `/openapi/v1.js
 | GET | `/health` | HealthCheck | 200 |
 | GET | `/health/ready` | Readiness | 200 |
 | GET | `/api/catalogos/{tipo}` | IU-01 | 200, 400, 401, 403, 404, 409, 503 |
+| GET | `/api/catalogos/solicitudes` | IU-01 | 200, 400, 401, 403, 404, 409, 503 |
+| POST | `/api/catalogos/solicitudes` | IU-01 | 200, 400, 401, 403, 404, 409, 503 |
 | GET | `/api/vehiculos/{id}/historial` | CU-10 / PA-10 / RS-08 | 200, 400, 401, 403, 404, 409, 503 |
 | POST | `/api/inspecciones/{id}/certificado` | CU-06 / PA-06b,c | 202, 400, 401, 403, 404, 409, 503, 200 |
 | GET | `/api/auditorias` | CU-13 / PA-13a,b | 200, 400, 401, 403, 404, 409, 503 |
@@ -80,7 +82,7 @@ Los PATCH de perfil, acceso y vehículo aceptan `version` opcional. Cuando se en
 |---|---|---|---|
 | usuarios | rol, activo, incluirArchivados, nombre | id (asc), nombre | no |
 | vehículos propios | matricula, incluirArchivados | id (asc), matricula | no |
-| catálogos | padreId | nombre (asc) | no |
+| catálogos | padreId; q (marcas, modelos, colores, máx. 80 caracteres) | nombre (asc); frecuencia (solo marcas y colores) | no |
 | certificados propios | vehiculoId, estado PENDIENTE/EMITIDO, desdeUtc, hastaUtc | emisionUtc (desc), desempate id | sí |
 | auditorías globales | desdeUtc, hastaUtc, operacion, entidad, actorId | fechaUtc (desc), desempate id | sí |
 | historial autorizado | estado ABIERTA/CERRADA, resultado Aprobado/Rechazado, desde/hasta locales de inicio | cierreUtc (desc), desempate id | sí |
