@@ -28,11 +28,15 @@ Cada persona entrega endpoint, DTO/validación, autorización por recurso, persi
 
 La convención de nuevas slices y su extracción incremental se define en la [guía compartida VSA/.NET 10/C# 14](architecture/AI_Backend_Architecture_Guidelines.md). Las observaciones de la revisión de Engels se siguen en [PR #1](reviews/pr-1-follow-up.md); no se consideran resueltas solo porque el PR esté fusionado.
 
-Las 57 operaciones de negocio están en `AutoCheck.Api/Features/{Recurso}/{CasoDeUso}/`. DEC-LIFECYCLE-01 separa contratos, handler, adaptador de datos y endpoint en las 30 operaciones de los seis módulos; los casos restantes conservan la extracción incremental en un archivo. `Common/` contiene únicamente contratos/reglas reutilizados dentro del recurso. Los enrutadores del módulo solo componen casos; `Program.cs` compone la aplicación. La infraestructura se divide por responsabilidad en `Http`, `Data`, `Security`, `Time`, `Diagnostics` e `Integrations`. Infraestructura compartida: `AutoCheckDb`, errores, identidad actual, reloj, transacción/idempotencia, outbox y adaptadores sustituibles. No hay repositorio genérico, MediatR ni llamadas HTTP entre features.
+Las 60 operaciones de negocio están en `AutoCheck.Api/Features/{Recurso}/{CasoDeUso}/`. DEC-LIFECYCLE-01 separa contratos, handler, adaptador de datos y endpoint en las 30 operaciones de los seis módulos; los casos restantes conservan la extracción incremental en un archivo. `Common/` contiene únicamente contratos/reglas reutilizados dentro del recurso. Los enrutadores del módulo solo componen casos; `Program.cs` compone la aplicación. La infraestructura se divide por responsabilidad en `Http`, `Data`, `Security`, `Time`, `Diagnostics` e `Integrations`. Infraestructura compartida: `AutoCheckDb`, errores, identidad actual, reloj, transacción/idempotencia, outbox y adaptadores sustituibles. No hay repositorio genérico, MediatR ni llamadas HTTP entre features.
 
 Los contratos completos se consultan en OpenAPI y el índice `endpoints.md`. Todas las entradas se validan antes de efectos secundarios. Las colecciones usan `pagina` (desde 1) y `tamano` (1–20). Los filtros/órdenes/cursor de los seis módulos y la secuencia por slice se detallan en [DEC-LIFECYCLE-01](lifecycle-slices.md). Citas e inspecciones filtran por `estado` y `desde`/`hasta` inclusivos locales de su fecha de inicio; usuarios por `rol`/`activo`; catálogos por `padreId`. Los errores incluyen Problem Details, `codigo` y `traceId`, excepto asistencia que conserva su JSON exacto.
 
 `Idempotency-Key` (1–128 caracteres) es obligatorio al iniciar pago/inspección, cancelar, cerrar y solicitar certificado. La clave se asocia a actor, ruta, método y fingerprint del cuerpo. Una misma clave/cuerpo reproduce estado HTTP, cuerpo y Location originales; un cuerpo distinto devuelve 409. Estos registros no almacenan credenciales ni tokens.
+
+### Catálogo vehicular dominicano
+
+IU-01. Las opciones vehiculares y las solicitudes se guardan en PostgreSQL. Ver [fuentes, importación y revisión de solicitudes](catalogo-vehiculos-rd.md).
 
 ### Identidad
 
@@ -83,6 +87,8 @@ CU-09 / PA-09: las preguntas frecuentes con coincidencia completa usan respuesta
 Antes de desplegar esta versión, aplicar la migración `TrackGeminiQuota` con el rol de migración. Si el entorno define `Gemini__Model`, actualizarlo a `gemini-3.5-flash-lite` para adoptar el nuevo modelo.
 
 ## Persistencia, migración y operación
+
+IU-03 / RS-03 / PA-11 / PA-13: la publicación de marcas, modelos y colores requiere administrador global y sesión activa. La función de PostgreSQL valida el actor y la marca activa, vincula solicitudes pendientes coincidentes y registra la auditoría en la misma transacción. Aplicar la migración `EnableAdminVehicleCatalog` con el rol de migración antes de habilitar la publicación desde el frontend.
 
 El esquema `autocheck` es privado: no se otorgan accesos Data API a anon/authenticated. La API aplica filtros incluso si la conexión de servidor tiene privilegios elevados. Usar un rol SQL de ejecución con mínimos privilegios y un rol separado para migraciones; no conectar el navegador con la conexión privada. Las tablas fuera de esquemas expuestos no requieren habilitar Data API.
 

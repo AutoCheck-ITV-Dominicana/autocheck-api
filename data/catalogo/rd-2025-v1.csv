@@ -1,0 +1,204 @@
+tipo,nombre,marca,auto,jeep,fuente,corte,activo
+colores,Amarillo,,10562,1315,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+colores,Azul,,147652,68986,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+colores,Blanco,,285929,231889,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+colores,Crema,,18442,4220,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+colores,Dorado,,52216,21406,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+colores,Gris,,272062,168360,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+colores,Marrón,,23674,6845,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+colores,Naranja,,7248,644,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+colores,Negro,,105893,138965,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+colores,Plateado,,34916,28549,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+colores,Rojo,,140844,79948,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+colores,Verde,,59393,34027,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Alfa Romeo,,468,,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Audi,,3308,3457,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,BMW,,8821,9127,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,BYD,,1217,143,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Bestune,,,361,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Brilliance,,219,,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Cadillac,,,953,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Changan,,,7499,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Chevrolet,,38975,35373,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Citroën,,1027,404,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Dongfeng,,,579,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Ferrari,,178,,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Fiat,,6562,434,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Ford,,23235,68987,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Geely,,,2807,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Honda,,197201,121761,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Hyundai,,145337,81670,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,JAC,,,689,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Jeep,,,40644,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Jetour,,,1064,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Kia,,74922,57836,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Land Rover,,,6740,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Lexus,,,13528,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Lincoln,,,1687,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,MG,,158,643,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Maserati,,135,289,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Mazda,,37007,14471,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Mercedes Benz,,16376,12649,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Mini,,2393,,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Mitsubishi,,,55179,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Nissan,,84293,33940,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Opel,,1142,23,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Peugeot,,10872,2338,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Porsche,,1485,2960,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Renault,,5768,1435,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,SWM,,,36,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Saab,,209,5,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Subaru,,,2489,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Suzuki,,18084,30526,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Tesla,,41,33,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Toyota,,339476,138838,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Volkswagen,,21172,3377,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+marcas,Volvo,,3621,5603,https://www.dgii.gov.do/estadisticas/parqueVehicular/1Informes%20Parque%20Vehicular/ParqueVehicular2025.zip,2025-12-31,true
+modelos,A3,Audi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Audi?format=json,,true
+modelos,A4,Audi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Audi?format=json,,true
+modelos,A5,Audi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Audi?format=json,,true
+modelos,A6,Audi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Audi?format=json,,true
+modelos,Q3,Audi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Audi?format=json,,true
+modelos,Q5,Audi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Audi?format=json,,true
+modelos,Q7,Audi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Audi?format=json,,true
+modelos,Q8,Audi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Audi?format=json,,true
+modelos,X1,BMW,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/BMW?format=json,,true
+modelos,X2,BMW,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/BMW?format=json,,true
+modelos,X3,BMW,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/BMW?format=json,,true
+modelos,X4,BMW,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/BMW?format=json,,true
+modelos,X5,BMW,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/BMW?format=json,,true
+modelos,X6,BMW,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/BMW?format=json,,true
+modelos,X7,BMW,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/BMW?format=json,,true
+modelos,Aveo,Chevrolet,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Chevrolet?format=json,,true
+modelos,Colorado,Chevrolet,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Chevrolet?format=json,,true
+modelos,Cruze,Chevrolet,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Chevrolet?format=json,,true
+modelos,Equinox,Chevrolet,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Chevrolet?format=json,,true
+modelos,Malibu,Chevrolet,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Chevrolet?format=json,,true
+modelos,Spark,Chevrolet,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Chevrolet?format=json,,true
+modelos,Suburban,Chevrolet,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Chevrolet?format=json,,true
+modelos,Tahoe,Chevrolet,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Chevrolet?format=json,,true
+modelos,Traverse,Chevrolet,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Chevrolet?format=json,,true
+modelos,Trax,Chevrolet,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Chevrolet?format=json,,true
+modelos,Bronco,Ford,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Ford?format=json,,true
+modelos,Edge,Ford,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Ford?format=json,,true
+modelos,Escape,Ford,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Ford?format=json,,true
+modelos,Expedition,Ford,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Ford?format=json,,true
+modelos,Explorer,Ford,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Ford?format=json,,true
+modelos,F-150,Ford,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Ford?format=json,,true
+modelos,Fusion,Ford,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Ford?format=json,,true
+modelos,Mustang,Ford,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Ford?format=json,,true
+modelos,Ranger,Ford,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Ford?format=json,,true
+modelos,Accord,Honda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Honda?format=json,,true
+modelos,CR-V,Honda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Honda?format=json,,true
+modelos,Civic,Honda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Honda?format=json,,true
+modelos,Fit,Honda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Honda?format=json,,true
+modelos,HR-V,Honda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Honda?format=json,,true
+modelos,Odyssey,Honda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Honda?format=json,,true
+modelos,Passport,Honda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Honda?format=json,,true
+modelos,Pilot,Honda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Honda?format=json,,true
+modelos,Accent,Hyundai,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Hyundai?format=json,,true
+modelos,Elantra,Hyundai,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Hyundai?format=json,,true
+modelos,Grand i10,Hyundai,,,https://hyundai.com.do/grand-i10/,,true
+modelos,Kona,Hyundai,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Hyundai?format=json,,true
+modelos,Palisade,Hyundai,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Hyundai?format=json,,true
+modelos,Santa Fe,Hyundai,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Hyundai?format=json,,true
+modelos,Sonata,Hyundai,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Hyundai?format=json,,true
+modelos,Tucson,Hyundai,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Hyundai?format=json,,true
+modelos,Venue,Hyundai,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Hyundai?format=json,,true
+modelos,Cherokee,Jeep,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Jeep?format=json,,true
+modelos,Compass,Jeep,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Jeep?format=json,,true
+modelos,Gladiator,Jeep,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Jeep?format=json,,true
+modelos,Grand Cherokee,Jeep,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Jeep?format=json,,true
+modelos,Patriot,Jeep,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Jeep?format=json,,true
+modelos,Renegade,Jeep,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Jeep?format=json,,true
+modelos,Wrangler,Jeep,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Jeep?format=json,,true
+modelos,Forte,Kia,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Kia?format=json,,true
+modelos,K5,Kia,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Kia?format=json,,true
+modelos,Optima,Kia,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Kia?format=json,,true
+modelos,Rio,Kia,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Kia?format=json,,true
+modelos,Seltos,Kia,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Kia?format=json,,true
+modelos,Sorento,Kia,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Kia?format=json,,true
+modelos,Soul,Kia,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Kia?format=json,,true
+modelos,Sportage,Kia,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Kia?format=json,,true
+modelos,Telluride,Kia,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Kia?format=json,,true
+modelos,Defender,Land Rover,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Land%20Rover?format=json,,true
+modelos,Discovery,Land Rover,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Land%20Rover?format=json,,true
+modelos,Discovery Sport,Land Rover,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Land%20Rover?format=json,,true
+modelos,Range Rover,Land Rover,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Land%20Rover?format=json,,true
+modelos,Range Rover Evoque,Land Rover,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Land%20Rover?format=json,,true
+modelos,Range Rover Sport,Land Rover,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Land%20Rover?format=json,,true
+modelos,ES,Lexus,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Lexus?format=json,,true
+modelos,GX,Lexus,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Lexus?format=json,,true
+modelos,IS,Lexus,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Lexus?format=json,,true
+modelos,LX,Lexus,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Lexus?format=json,,true
+modelos,NX,Lexus,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Lexus?format=json,,true
+modelos,RX,Lexus,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Lexus?format=json,,true
+modelos,UX,Lexus,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Lexus?format=json,,true
+modelos,CX-3,Mazda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mazda?format=json,,true
+modelos,CX-30,Mazda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mazda?format=json,,true
+modelos,CX-5,Mazda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mazda?format=json,,true
+modelos,CX-50,Mazda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mazda?format=json,,true
+modelos,CX-9,Mazda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mazda?format=json,,true
+modelos,CX-90,Mazda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mazda?format=json,,true
+modelos,Mazda3,Mazda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mazda?format=json,,true
+modelos,Mazda6,Mazda,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mazda?format=json,,true
+modelos,Eclipse Cross,Mitsubishi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mitsubishi?format=json,,true
+modelos,Lancer,Mitsubishi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mitsubishi?format=json,,true
+modelos,Mirage,Mitsubishi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mitsubishi?format=json,,true
+modelos,Montero,Mitsubishi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mitsubishi?format=json,,true
+modelos,Outlander,Mitsubishi,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Mitsubishi?format=json,,true
+modelos,Altima,Nissan,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Nissan?format=json,,true
+modelos,Armada,Nissan,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Nissan?format=json,,true
+modelos,Frontier,Nissan,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Nissan?format=json,,true
+modelos,Kicks,Nissan,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Nissan?format=json,,true
+modelos,Magnite,Nissan,,,https://www.santodomingomotors.com.do/nissan/,,true
+modelos,Murano,Nissan,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Nissan?format=json,,true
+modelos,Pathfinder,Nissan,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Nissan?format=json,,true
+modelos,Qashqai,Nissan,,,https://www.santodomingomotors.com.do/nissan/,,true
+modelos,Rogue,Nissan,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Nissan?format=json,,true
+modelos,Sentra,Nissan,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Nissan?format=json,,true
+modelos,Urvan,Nissan,,,https://www.santodomingomotors.com.do/nissan/,,true
+modelos,Versa,Nissan,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Nissan?format=json,,true
+modelos,X-Trail,Nissan,,,https://www.santodomingomotors.com.do/nissan/,,true
+modelos,Xterra,Nissan,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Nissan?format=json,,true
+modelos,Crosstrek,Subaru,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Subaru?format=json,,true
+modelos,Forester,Subaru,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Subaru?format=json,,true
+modelos,Impreza,Subaru,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Subaru?format=json,,true
+modelos,Legacy,Subaru,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Subaru?format=json,,true
+modelos,Outback,Subaru,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Subaru?format=json,,true
+modelos,Grand Vitara,Suzuki,,,https://www.santodomingomotors.com.do/,,true
+modelos,Kizashi,Suzuki,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Suzuki?format=json,,true
+modelos,SX4,Suzuki,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Suzuki?format=json,,true
+modelos,Swift,Suzuki,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Suzuki?format=json,,true
+modelos,Vitara,Suzuki,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Suzuki?format=json,,true
+modelos,Model 3,Tesla,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Tesla?format=json,,true
+modelos,Model S,Tesla,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Tesla?format=json,,true
+modelos,Model X,Tesla,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Tesla?format=json,,true
+modelos,Model Y,Tesla,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Tesla?format=json,,true
+modelos,4Runner,Toyota,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Toyota?format=json,,true
+modelos,Agya,Toyota,,,https://deltacomercial.com.do/agya/,,true
+modelos,Camry,Toyota,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Toyota?format=json,,true
+modelos,Corolla,Toyota,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Toyota?format=json,,true
+modelos,Fortuner,Toyota,,,https://deltacomercial.com.do/fortuner/,,true
+modelos,Highlander,Toyota,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Toyota?format=json,,true
+modelos,Hilux,Toyota,,,https://toyota.deltacomercial.com.do/hilux,,true
+modelos,Land Cruiser,Toyota,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Toyota?format=json,,true
+modelos,Prius,Toyota,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Toyota?format=json,,true
+modelos,RAV4,Toyota,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Toyota?format=json,,true
+modelos,Raize,Toyota,,,https://deltacomercial.com.do/wp-content/uploads/2026/01/BCH-RAIZE-2026.pdf,,true
+modelos,Tacoma,Toyota,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Toyota?format=json,,true
+modelos,Tundra,Toyota,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Toyota?format=json,,true
+modelos,Venza,Toyota,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Toyota?format=json,,true
+modelos,Yaris,Toyota,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Toyota?format=json,,true
+modelos,Atlas,Volkswagen,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Volkswagen?format=json,,true
+modelos,Golf,Volkswagen,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Volkswagen?format=json,,true
+modelos,Jetta,Volkswagen,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Volkswagen?format=json,,true
+modelos,Passat,Volkswagen,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Volkswagen?format=json,,true
+modelos,Taos,Volkswagen,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Volkswagen?format=json,,true
+modelos,Tiguan,Volkswagen,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Volkswagen?format=json,,true
+modelos,Touareg,Volkswagen,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Volkswagen?format=json,,true
+modelos,S60,Volvo,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Volvo?format=json,,true
+modelos,S90,Volvo,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Volvo?format=json,,true
+modelos,XC40,Volvo,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Volvo?format=json,,true
+modelos,XC60,Volvo,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Volvo?format=json,,true
+modelos,XC90,Volvo,,,https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/Volvo?format=json,,true
