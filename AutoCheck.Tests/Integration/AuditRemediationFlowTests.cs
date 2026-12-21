@@ -71,7 +71,7 @@ public partial class BusinessFlowTests
             Assert.Equal(HttpStatusCode.Unauthorized, await Login("Incorrecta123"));
         }
 
-        Assert.Equal(HttpStatusCode.OK, await Login("Abc12345"));
+        Assert.Equal(HttpStatusCode.OK, await Login("Abc12345!"));
         Assert.Equal(0, await WithDb(db => db.AccountLocks.Where(x => x.Email == email).Select(x => x.Failures).SingleAsync()));
         for (var attempt = 0; attempt < 5; attempt++)
         {
@@ -80,10 +80,10 @@ public partial class BusinessFlowTests
         var lockedUntil = await WithDb(db => db.AccountLocks.Where(x => x.Email == email).Select(x => x.LockedUntil).SingleAsync());
         Assert.NotNull(lockedUntil);
 
-        using var reset = await client.PostAsJsonAsync("/api/auth/restablecimiento", new { token = email, nuevaContrasena = "Nueva12345" });
+        using var reset = await client.PostAsJsonAsync("/api/auth/restablecimiento", new { token = email, nuevaContrasena = "Nueva12345!" });
         Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
         Assert.Equal(lockedUntil, await WithDb(db => db.AccountLocks.Where(x => x.Email == email).Select(x => x.LockedUntil).SingleAsync()));
-        Assert.Equal(HttpStatusCode.TooManyRequests, await Login("Nueva12345"));
+        Assert.Equal(HttpStatusCode.TooManyRequests, await Login("Nueva12345!"));
     }
 
     [IntegrationFact]

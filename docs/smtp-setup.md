@@ -63,3 +63,5 @@ La aceptación SMTP demuestra que el servidor recibió el mensaje, no que llegó
 ### Enlace de recuperación (IS-04 / CU-02)
 
 La plantilla de Supabase Auth entrega `{{ .TokenHash }}` al portal de recuperación. El portal envía ese valor como `token` a `POST /api/auth/restablecimiento` al confirmar la contraseña nueva. El canje de un solo uso ocurre en el backend. Publicar la plantilla y el portal junto con la versión de la API que usa este contrato.
+
+Para publicar ambas plantillas HTML en español y configurar las URLs de confirmación y recuperación, seguir [configuración Supabase Auth](supabase-auth/README.md).

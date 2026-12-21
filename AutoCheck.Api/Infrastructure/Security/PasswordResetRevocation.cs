@@ -12,12 +12,28 @@ public sealed class PasswordResetRevocation(AutoCheckDb db, TimeProvider clock) 
 {
     public static readonly TimeSpan RecoveryDelay = TimeSpan.FromSeconds(30);
 
-    public async Task<Guid> Prepare(Guid authId, string correlation, CancellationToken ct)
+    public Task<Guid> Prepare(Guid authId, string correlation, CancellationToken ct) =>
+        PrepareCore(authId, null, correlation, ct);
+
+    public Task<Guid> PrepareForSession(Guid authId, Guid sessionId, string correlation, CancellationToken ct) =>
+        PrepareCore(authId, sessionId, correlation, ct);
+
+    private async Task<Guid> PrepareCore(Guid authId, Guid? sessionId, string correlation, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await db.LockAsync("session-security:" + authId, ct);
         var user = await db.Users.SingleOrDefaultAsync(x => x.AuthId == authId, ct)
             ?? throw new ApiException(401, "RECUPERACION_INVALIDA", "La identidad no está registrada en la aplicación.");
+        if (sessionId is Guid id)
+        {
+            var session = await db.Sessions.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.UserId == user.Id, ct);
+            if (session is null || SessionGuard.Expired(session, user, clock.GetUtcNow()))
+            {
+                throw new ApiException(401, ApiErrorCode.SesionExpirada, "La sesión expiró o fue revocada.");
+            }
+
+            db.Audit.Add(new() { ActorId = user.Id, At = clock.GetUtcNow(), Operation = "CAMBIO_CONTRASENA", Entity = user.Id.ToString(), Outcome = "INICIADO", Correlation = correlation });
+        }
         if (user.PasswordResetPending)
         {
             throw ApiContract.Conflict("RECUPERACION_PENDIENTE", "Hay una recuperación en curso.");

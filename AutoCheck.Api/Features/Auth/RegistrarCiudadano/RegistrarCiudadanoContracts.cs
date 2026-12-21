@@ -11,8 +11,8 @@ public sealed record RegisterRequest(
     string Contrasena,
     string Nombre,
     [property: System.ComponentModel.DataAnnotations.Required]
-    [property: System.ComponentModel.DataAnnotations.StringLength(13, MinimumLength = 13)]
-    [property: System.ComponentModel.DataAnnotations.RegularExpression("^[0-9]{3}-[0-9]{7}-[0-9]$")]
+    [property: System.ComponentModel.DataAnnotations.StringLength(13, MinimumLength = 11)]
+    [property: System.ComponentModel.DataAnnotations.RegularExpression("^(?:[0-9]{11}|[0-9]{3}-[0-9]{7}-[0-9])$")]
     [property: JsonConverter(typeof(CedulaInputConverter))]
     string Cedula)
 {

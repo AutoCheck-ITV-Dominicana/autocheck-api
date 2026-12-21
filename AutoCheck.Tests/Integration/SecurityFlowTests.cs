@@ -16,13 +16,13 @@ public sealed class SecurityFlowTests : DatabaseTest
     public async Task PasswordRecoveryRevokesAllOwnSessionsAndPreservesOtherAccounts()
     {
         using var anonymous = App.CreateClient();
-        using var login = await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345" });
+        using var login = await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345!" });
         login.EnsureSuccessStatusCode();
         using var body = JsonDocument.Parse(await login.Content.ReadAsStringAsync());
         using var secondSession = App.CreateClient();
         secondSession.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", body.RootElement.GetProperty("accessToken").GetString());
         Assert.Equal(HttpStatusCode.OK, (await secondSession.GetAsync("/api/usuarios/me")).StatusCode);
-        using var reset = await anonymous.PostAsJsonAsync("/api/auth/restablecimiento", new { token = "ciudadano@example.test", nuevaContrasena = "Nueva12345" });
+        using var reset = await anonymous.PostAsJsonAsync("/api/auth/restablecimiento", new { token = "ciudadano@example.test", nuevaContrasena = "Nueva12345!" });
         Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Citizen.GetAsync("/api/usuarios/me")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await secondSession.GetAsync("/api/usuarios/me")).StatusCode);
@@ -31,15 +31,15 @@ public sealed class SecurityFlowTests : DatabaseTest
         var audit = await WithDb(db => db.Audit.SingleAsync(entry => entry.Operation == "RESTABLECIMIENTO_CONTRASENA"));
         Assert.Equal(CitizenId, audit.ActorId);
         Assert.Equal("SESIONES_REVOCADAS", audit.Outcome);
-        Assert.DoesNotContain("Nueva12345", JsonSerializer.Serialize(audit));
-        Assert.Equal("Nueva12345", App.Identity.Accounts["ciudadano@example.test"].Password);
+        Assert.DoesNotContain("Nueva12345!", JsonSerializer.Serialize(audit));
+        Assert.Equal("Nueva12345!", App.Identity.Accounts["ciudadano@example.test"].Password);
     }
 
     [IntegrationFact]
     public async Task InvalidRecoveryCannotRevokeSessionsOrWriteAudit()
     {
         using var anonymous = App.CreateClient();
-        using var response = await anonymous.PostAsJsonAsync("/api/auth/restablecimiento", new { token = "untrusted-recovery-token", nuevaContrasena = "Nueva12345" });
+        using var response = await anonymous.PostAsJsonAsync("/api/auth/restablecimiento", new { token = "untrusted-recovery-token", nuevaContrasena = "Nueva12345!" });
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Citizen.GetAsync("/api/usuarios/me")).StatusCode);
         Assert.False(await WithDb(db => db.Audit.AnyAsync(entry => entry.Operation == "RESTABLECIMIENTO_CONTRASENA")));
@@ -62,7 +62,7 @@ public sealed class SecurityFlowTests : DatabaseTest
     public async Task SensitiveResponsesAndErrorsCannotEnterSharedCaches()
     {
         using var anonymous = App.CreateClient();
-        using var login = await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345" });
+        using var login = await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345!" });
         using var profile = await Citizen.GetAsync("/api/usuarios/me");
         using var denied = await anonymous.GetAsync("/api/usuarios/me");
         foreach (var response in new[]
@@ -80,7 +80,7 @@ public sealed class SecurityFlowTests : DatabaseTest
             Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
         }
 
-        Assert.DoesNotContain("Abc12345", await login.Content.ReadAsStringAsync());
+        Assert.DoesNotContain("Abc12345!", await login.Content.ReadAsStringAsync());
     }
 
     [IntegrationFact]

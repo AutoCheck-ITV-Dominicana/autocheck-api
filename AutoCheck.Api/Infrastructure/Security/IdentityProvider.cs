@@ -98,6 +98,21 @@ public sealed class SupabaseIdentity(HttpClient http, IConfiguration configurati
 
         if (!response.IsSuccessStatusCode)
         {
+            if (grant == "password" && response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Forbidden or HttpStatusCode.UnprocessableEntity)
+            {
+                try
+                {
+                    using var error = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+                    if (error.RootElement.ValueKind == JsonValueKind.Object && error.RootElement.TryGetProperty("error_code", out var code) && code.ValueKind == JsonValueKind.String && code.GetString() == "email_not_confirmed")
+                    {
+                        throw new ApiException(403, ApiErrorCode.CorreoNoVerificado, "Confirma tu correo electrónico antes de iniciar sesión.");
+                    }
+                }
+                catch (JsonException)
+                {
+                    // Malformed provider errors remain generic.
+                }
+            }
             return null;
         }
 

@@ -40,7 +40,7 @@ public sealed class CitizenRegistrationSchemaTests : DatabaseTest
 
             var account = await db.Users.SingleAsync(x => x.Id == legacyId);
             Assert.Null(account.Cedula);
-            account.Cedula = "900-0000007-0";
+            account.Cedula = "900-0000007-6";
             await db.SaveChangesAsync();
 
             var failure = await Assert.ThrowsAsync<PostgresException>(() => migrator.MigrateAsync(BaseMigration));
@@ -50,7 +50,7 @@ public sealed class CitizenRegistrationSchemaTests : DatabaseTest
             await migrator.MigrateAsync();
             await db.Database.ExecuteSqlRawAsync("""
                 INSERT INTO autocheck."PendingCitizenRegistration" ("Cedula", "Email", "CreatedAt", "Correlation")
-                VALUES ('900-0000008-0', 'pending-upgrade@example.test', now(), 'synthetic');
+                VALUES ('900-0000008-4', 'pending-upgrade@example.test', now(), 'synthetic');
                 """);
             failure = await Assert.ThrowsAsync<PostgresException>(() => migrator.MigrateAsync(DocumentMigration));
             Assert.Equal(PostgresErrorCodes.RaiseException, failure.SqlState);

@@ -104,6 +104,13 @@ public sealed class SupabaseScenario : IAsyncDisposable
         var address = new System.Net.Mail.MailAddress(mailbox);
         return $"{address.User}+ac{RunId}{kind}@{address.Host}";
     }
+    private static string ValidCedula()
+    {
+        var prefix = $"900-{RandomNumberGenerator.GetInt32(10_000_000):D7}-";
+        return Enumerable.Range(0, 10).Select(digit => prefix + digit)
+            .Single(AutoCheck.Api.Features.Auth.RegistrarCiudadano.DominicanCedula.IsValid);
+    }
+
     private static string Password() => Convert.ToHexString(RandomNumberGenerator.GetBytes(24)) + "aB1!";
     public HttpClient Client()
     {
@@ -167,7 +174,7 @@ public sealed class SupabaseScenario : IAsyncDisposable
         var email = Email(kind);
         var password = Password();
         var client = Client();
-        var registered = await Send(client, HttpMethod.Post, "/api/auth/registro", new { correo = email, contrasena = password, nombre = "E2E " + RunId, cedula = $"900-{System.Security.Cryptography.RandomNumberGenerator.GetInt32(10_000_000):D7}-0" }, HttpStatusCode.Created);
+        var registered = await Send(client, HttpMethod.Post, "/api/auth/registro", new { correo = email, contrasena = password, nombre = "E2E " + RunId, cedula = ValidCedula() }, HttpStatusCode.Created);
         var id = registered.GetProperty("usuarioId").GetGuid();
         var normalizedEmail = email.ToLowerInvariant();
         var authId = await Db(db => db.Users.Where(x => x.Id == id && x.Email == normalizedEmail).Select(x => x.AuthId).SingleAsync());

@@ -73,6 +73,7 @@ public sealed class FakeIdentity : IIdentityProvider
     public Func<CancellationToken, Task>? AfterReset { get; set; }
     public Func<Task>? AfterLogin { get; set; }
     public bool RejectReset { get; set; }
+    public bool EmailUnverified { get; set; }
     public bool UncertainReset { get; set; }
     public int ResetCalls { get; private set; }
     public bool LogoutUnavailable { get; set; }
@@ -96,6 +97,10 @@ public sealed class FakeIdentity : IIdentityProvider
             return null;
         }
 
+        if (EmailUnverified)
+        {
+            throw new ApiException(403, "CORREO_NO_VERIFICADO", "Confirma tu correo electrónico.");
+        }
         var session = Guid.NewGuid();
         var result = new ProviderSession(account.Id, session, Token(account.Id, session), session.ToString(), 3600);
         if (AfterLogin is not null)
@@ -125,6 +130,11 @@ public sealed class FakeIdentity : IIdentityProvider
         if (RejectReset)
         {
             throw new RecoveryRejectedException();
+        }
+        if (!Accounts.ContainsKey(recoveryToken) && new JwtSecurityTokenHandler().CanReadToken(recoveryToken))
+        {
+            var subject = Guid.Parse(new JwtSecurityTokenHandler().ReadJwtToken(recoveryToken).Subject);
+            recoveryToken = Accounts.Single(x => x.Value.Id == subject).Key;
         }
         if (!Accounts.TryGetValue(recoveryToken, out var account))
         {
@@ -234,6 +244,8 @@ public sealed class TestApplication(string connection, bool workers = false) : W
         s.AddDbContext<AutoCheckDb>(options => options.AddInterceptors(ResetConnection));
         s.RemoveAll<TimeProvider>();
         s.AddSingleton<TimeProvider>(Clock);
+        s.RemoveAll<AutoCheck.Api.Features.Auth.Common.IEmailDeliverabilityValidator>();
+        s.AddSingleton<AutoCheck.Api.Features.Auth.Common.IEmailDeliverabilityValidator>(new TestEmailDeliverabilityValidator());
         s.RemoveAll<IIdentityProvider>();
         s.AddSingleton<IIdentityProvider>(Identity);
         s.RemoveAll<IInspectionArchive>();
@@ -328,7 +340,7 @@ public abstract class DatabaseTest : IAsyncLifetime, IAsyncDisposable
             var session = Guid.NewGuid();
             db.Users.Add(new() { Id = id, AuthId = auth, Email = email, Role = role, CenterId = role == Roles.Inspector ? CenterId : null, Permissions = role == Roles.Admin ? Permissions.All : [] });
             db.Sessions.Add(new() { Id = session, UserId = id, LastActivity = App.Clock.Now });
-            App.Identity.Accounts[email] = (auth, "Abc12345");
+            App.Identity.Accounts[email] = (auth, "Abc12345!");
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", FakeIdentity.Token(auth, session));
         }
 
@@ -367,4 +379,9 @@ public abstract class DatabaseTest : IAsyncLifetime, IAsyncDisposable
             await q.ExecuteNonQueryAsync();
         }
     }
+}
+
+internal sealed class TestEmailDeliverabilityValidator : AutoCheck.Api.Features.Auth.Common.IEmailDeliverabilityValidator
+{
+    public Task<bool> IsDeliverable(string email, CancellationToken ct) => Task.FromResult(true);
 }

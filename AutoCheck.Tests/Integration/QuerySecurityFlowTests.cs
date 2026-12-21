@@ -100,7 +100,7 @@ public sealed class QuerySecurityFlowTests : DatabaseTest
     {
         using var anonymous = App.CreateClient();
         var count = App.Identity.Accounts.Count;
-        using var response = await anonymous.PostAsJsonAsync("/api/auth/registro", new { correo = "payload@example.test", contrasena = "Abc12345", nombre = "Test", rol = "Administrador" });
+        using var response = await anonymous.PostAsJsonAsync("/api/auth/registro", new { correo = "payload@example.test", contrasena = "Abc12345!", nombre = "Test", rol = "Administrador" });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(count, App.Identity.Accounts.Count);
     }
@@ -146,7 +146,7 @@ public sealed class QuerySecurityFlowTests : DatabaseTest
     public async Task OversizedJsonPreserves413AndNeverCallsIdentity()
     {
         using var anonymous = App.CreateClient();
-        using var response = await anonymous.PostAsJsonAsync("/api/auth/registro", new { correo = "large@example.test", contrasena = "Abc12345", nombre = new string('x', 129 * 1024) });
+        using var response = await anonymous.PostAsJsonAsync("/api/auth/registro", new { correo = "large@example.test", contrasena = "Abc12345!", nombre = new string('x', 129 * 1024) });
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
         Assert.False(App.Identity.Accounts.ContainsKey("large@example.test"));
     }

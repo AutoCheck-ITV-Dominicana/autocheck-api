@@ -1,6 +1,7 @@
 // AutoCheck / INTEC | SRS 1.1 | Source history: Git.
 
 using AutoCheck.Api.Features.Auth.CerrarSesion;
+using AutoCheck.Api.Features.Auth.CambiarContrasena;
 using AutoCheck.Api.Features.Auth.IniciarSesion;
 using AutoCheck.Api.Features.Auth.RegistrarActividad;
 using AutoCheck.Api.Features.Auth.RegistrarCiudadano;
@@ -22,6 +23,7 @@ public static class AuthEndpoints
         g.MapRenovarSesion();
         g.MapSolicitarRecuperacion();
         g.MapRestablecerContrasena();
+        g.MapCambiarContrasena();
         g.MapCerrarSesion();
         g.MapRegistrarActividad();
     }

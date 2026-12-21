@@ -79,6 +79,17 @@ public sealed class PasswordResetProviderTests
         Assert.Equal("CORREO_EXISTENTE", error.Code);
     }
 
+    [Fact]
+    public async Task LoginDistinguishesUnconfirmedEmailWithoutExposingProviderDetails()
+    {
+        using var handler = new AuthResponse(HttpStatusCode.BadRequest, Guid.NewGuid(), """{"error_code":"email_not_confirmed","msg":"private-provider-response"}""");
+        using var http = new HttpClient(handler);
+        var error = await Assert.ThrowsAsync<ApiException>(() => Create(http).Login("owner@example.test", "Synthetic12345!", default));
+        Assert.Equal(403, error.Status);
+        Assert.Equal("CORREO_NO_VERIFICADO", error.Code);
+        Assert.DoesNotContain("private-provider-response", error.Message);
+    }
+
     private static SupabaseIdentity Create(HttpClient http) => new(http, new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
     {
         ["Supabase:Url"] = "https://example.test",
