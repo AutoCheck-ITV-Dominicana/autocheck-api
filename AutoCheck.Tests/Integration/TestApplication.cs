@@ -153,6 +153,17 @@ public sealed class FakeIdentity : IIdentityProvider
         return account.Id;
     }
 
+    public Task<Guid> ChangePassword(string accessToken, string currentPassword, string password, CancellationToken ct)
+    {
+        var subject = Guid.Parse(new JwtSecurityTokenHandler().ReadJwtToken(accessToken).Subject);
+        var account = Accounts.Single(x => x.Value.Id == subject);
+        if (account.Value.Password != currentPassword)
+        {
+            throw new RecoveryRejectedException();
+        }
+        return Reset(accessToken, password, ct);
+    }
+
     public Task Logout(string accessToken, CancellationToken ct) => LogoutUnavailable ? Task.FromException(new HttpRequestException("Synthetic Auth outage.")) : Task.CompletedTask;
 }
 

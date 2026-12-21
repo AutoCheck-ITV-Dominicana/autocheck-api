@@ -90,6 +90,18 @@ public sealed class PasswordResetProviderTests
         Assert.DoesNotContain("private-provider-response", error.Message);
     }
 
+    [Fact]
+    public async Task ChangePasswordIncludesCurrentPasswordInProviderRequest()
+    {
+        var authId = Guid.NewGuid();
+        using var handler = new AuthResponse(HttpStatusCode.OK, authId, JsonSerializer.Serialize(new { id = authId }));
+        using var http = new HttpClient(handler);
+        Assert.Equal(authId, await Create(http).ChangePassword("synthetic", "Current123!", "Replacement123!", default));
+        using var body = JsonDocument.Parse(handler.Body!);
+        Assert.Equal("Current123!", body.RootElement.GetProperty("current_password").GetString());
+        Assert.Equal("Replacement123!", body.RootElement.GetProperty("password").GetString());
+    }
+
     private static SupabaseIdentity Create(HttpClient http) => new(http, new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
     {
         ["Supabase:Url"] = "https://example.test",

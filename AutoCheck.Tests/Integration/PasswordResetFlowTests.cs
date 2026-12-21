@@ -22,17 +22,38 @@ public sealed class PasswordResetFlowTests : DatabaseTest
     public async Task AuthenticatedPasswordChangeRevokesSessionsAndRecordsAudit()
     {
         using var anonymous = App.CreateClient();
-        var request = new { nuevaContrasena = "Changed123!" };
+        var request = new { contrasenaActual = "Abc12345!", nuevaContrasena = "Changed123!" };
         using var denied = await anonymous.PostAsJsonAsync("/api/auth/cambio-contrasena", request);
         Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
-        using var weak = await Citizen.PostAsJsonAsync("/api/auth/cambio-contrasena", new { nuevaContrasena = "weak1234" });
+        using var weak = await Citizen.PostAsJsonAsync("/api/auth/cambio-contrasena", new { contrasenaActual = "Abc12345!", nuevaContrasena = "weak1234" });
         Assert.Equal(HttpStatusCode.BadRequest, weak.StatusCode);
+        using var wrong = await Citizen.PostAsJsonAsync("/api/auth/cambio-contrasena", request with { contrasenaActual = "incorrecta" });
+        Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
+        Assert.Equal("Abc12345!", App.Identity.Accounts["ciudadano@example.test"].Password);
+        Assert.False(await WithDb(db => db.PasswordResets.AnyAsync(x => x.UserId == CitizenId)));
         using var changed = await Citizen.PostAsJsonAsync("/api/auth/cambio-contrasena", request);
         Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
         Assert.Equal("Changed123!", App.Identity.Accounts["ciudadano@example.test"].Password);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Citizen.GetAsync("/api/usuarios/me")).StatusCode);
-        Assert.True(await WithDb(db => db.Audit.AnyAsync(x => x.ActorId == CitizenId && x.Operation == "CAMBIO_CONTRASENA")));
+        Assert.True(await WithDb(db => db.Audit.AnyAsync(x => x.ActorId == CitizenId && x.Operation == "CAMBIO_CONTRASENA" && x.Outcome == "SESIONES_REVOCADAS")));
     }
+    [IntegrationFact]
+    public async Task RejectedPasswordChangeRetainsSessionAndAuditsCorrectOperation()
+    {
+        App.Identity.RejectReset = true;
+        using var response = await Citizen.PostAsJsonAsync("/api/auth/cambio-contrasena", new
+        {
+            contrasenaActual = "Abc12345!",
+            nuevaContrasena = "Changed123!"
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Citizen.GetAsync("/api/usuarios/me")).StatusCode);
+        Assert.True(await WithDb(db => db.Audit.AnyAsync(x => x.ActorId == CitizenId
+            && x.Operation == "CAMBIO_CONTRASENA_RECHAZADO" && x.Outcome == PasswordResetStates.Rejected)));
+        Assert.False(await WithDb(db => db.Audit.AnyAsync(x => x.ActorId == CitizenId
+            && x.Operation == "RESTABLECIMIENTO_RECHAZADO")));
+    }
+
     private static Task<HttpResponseMessage> Reset(HttpClient client, CancellationToken ct = default) =>
         client.PostAsJsonAsync("/api/auth/restablecimiento", new { token = "ciudadano@example.test", nuevaContrasena = "Nueva12345!" }, ct);
 

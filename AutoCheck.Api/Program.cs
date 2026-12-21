@@ -50,6 +50,7 @@ builder.Services.AddRequestTimeouts(options => options.AddPolicy(AssistanceSuppo
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddOpenApi(o => o.AddBearerContracts().AddRegistrationSchema());
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+builder.Services.AddSingleton<DnsClient.IDnsQuery>(services => AutoCheck.Api.Features.Auth.Common.EmailDeliverabilityValidator.CreateDnsQuery(services.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton<AutoCheck.Api.Features.Auth.Common.IEmailDeliverabilityValidator, AutoCheck.Api.Features.Auth.Common.EmailDeliverabilityValidator>();
 builder.Services.AddSingleton<TimeProvider, ServerClock>();
 builder.Services.AddDbContext<AutoCheckDb>((services, o) => o.UseNpgsql(PostgresConnection.Resolve(services.GetRequiredService<IConfiguration>(), migrate)));
@@ -77,7 +78,11 @@ builder.Services.AddScoped<SmtpDelivery>();
 builder.Services.AddScoped<OutboxDispatcher>();
 builder.Services.AddScoped<ReportConsolidator>();
 builder.Services.AddHostedService<BackgroundDelivery>();
-builder.Services.AddHttpClient<IIdentityProvider, SupabaseIdentity>(c => c.Timeout = TimeSpan.FromSeconds(5));
+builder.Services.AddHttpClient<IIdentityProvider, SupabaseIdentity>(c =>
+{
+    c.Timeout = TimeSpan.FromSeconds(5);
+    c.MaxResponseContentBufferSize = 64 * 1024;
+});
 builder.Services.AddScoped<IGeminiQuota, GeminiQuota>();
 builder.Services.AddHttpClient<IAssistanceProvider, GeminiAssistance>(c => c.Timeout = TimeSpan.FromSeconds(2))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })

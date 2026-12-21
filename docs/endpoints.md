@@ -167,9 +167,11 @@ síncronos. Ante error o JSON inválido, 503 antes de 3 segundos con el cuerpo e
 - Registro: cédula dominicana de once dígitos, con o sin guiones, checksum obligatorio; se persiste XXX-XXXXXXX-X. Sin espacios. Duplicados, incluidos archivados, conservan 409 CEDULA_EXISTENTE.
 - Registro: correo sin espacios, sintaxis válida, DNS MX o dirección de respaldo y lista configurable de dominios desechables. Las pruebas sustituyen el verificador; no hay sondeos SMTP.
 - Registro, restablecimiento y cambio: mínimo ocho caracteres, mayúscula, minúscula, dígito y símbolo.
-- Login: 403 CORREO_NO_VERIFICADO cuando Auth indica confirmación pendiente. Los intentos fallidos conservan la política RS-11 existente (429 CUENTA_BLOQUEADA y 15 minutos).
-- POST /api/auth/cambio-contrasena: Bearer de sesión API vigente, JSON {"nuevaContrasena":"..."}, 204. Revoca sesiones locales conservadoramente, incluyendo la actual; iniciar sesión de nuevo. Errores 400, 401, 409, 503.
+- Login: 403 CORREO_NO_VERIFICADO cuando Auth indica confirmación pendiente. Se cuenta un intento pendiente de verificación como fallo de acceso para conservar RS-11. Cinco intentos fijan el bloqueo de 15 minutos; el quinto aún responde 403 y los posteriores 429 CUENTA_BLOQUEADA. El código específico puede revelar el estado de confirmación cuando Auth lo devuelve, por lo que se mantiene el límite HTTP y el contador por cuenta. El usuario debe confirmar el correo y esperar a que expire un bloqueo vigente.
+- POST /api/auth/cambio-contrasena: Bearer de sesión API vigente, JSON {"contrasenaActual":"...","nuevaContrasena":"..."}, 204. Comprueba la contraseña actual mediante Auth antes de preparar la transición, con el mismo contador RS-11. Envía también current_password a Auth. Un rechazo no revoca sesiones. En éxito, revoca sesiones locales incluyendo la actual; iniciar sesión de nuevo. Errores 400, 401, 409, 503.
 - Vehículos: Vehicles__MaxFutureYearOffset (predeterminado 1) suma al año actual en America/Santo_Domingo en alta y edición.
 - Plantillas y URLs: [configuración Auth](supabase-auth/README.md).
 
 Trazabilidad: CU-01 / PA-01 / RS-09 se endurecen con checksum, DNS y complejidad. CU-02 / PA-02, RS-10/11, IS-01/04 y RS-03 conservan sesión, bloqueo y recuperación, con código de confirmación y cambio autenticado adicionales. RAE-01/02 mantienen controles y auditoría. Estos cambios detallan criterios de aceptación y amplían el contrato; el SRS aprobado debe reconciliarse por el equipo.
+
+EmailValidation__DnsServer permite especificar un resolver mediante IP:puerto en entornos aislados (por defecto se usa el DNS del sistema). La caché del cliente respeta TTL con máximo dos minutos. Errores de transporte y DNS transitorios devuelven 503; la cancelación de petición se propaga.

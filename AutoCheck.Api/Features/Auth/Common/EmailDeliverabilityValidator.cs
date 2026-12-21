@@ -1,6 +1,7 @@
 // AutoCheck / INTEC | SRS 1.1 | Source history: Git.
 
 using System.Net.Mail;
+using System.Net.Sockets;
 using DnsClient;
 
 namespace AutoCheck.Api.Features.Auth.Common;
@@ -10,14 +11,21 @@ public interface IEmailDeliverabilityValidator
     Task<bool> IsDeliverable(string email, CancellationToken ct);
 }
 
-public sealed class EmailDeliverabilityValidator(IConfiguration configuration) : IEmailDeliverabilityValidator
+public sealed class EmailDeliverabilityValidator(IConfiguration configuration, IDnsQuery dns) : IEmailDeliverabilityValidator
 {
-    private readonly LookupClient dns = new(new LookupClientOptions
+    public static IDnsQuery CreateDnsQuery(IConfiguration configuration)
     {
-        Timeout = TimeSpan.FromSeconds(2),
-        Retries = 0,
-        ThrowDnsErrors = false
-    });
+        var configured = configuration["EmailValidation:DnsServer"];
+        var options = string.IsNullOrWhiteSpace(configured)
+            ? new LookupClientOptions()
+            : new LookupClientOptions(System.Net.IPEndPoint.Parse(configured));
+        options.Timeout = TimeSpan.FromSeconds(2);
+        options.Retries = 0;
+        options.ThrowDnsErrors = false;
+        options.UseCache = true;
+        options.MaximumCacheTimeout = TimeSpan.FromMinutes(2);
+        return new LookupClient(options);
+    }
 
     public async Task<bool> IsDeliverable(string email, CancellationToken ct)
     {
@@ -35,10 +43,10 @@ public sealed class EmailDeliverabilityValidator(IConfiguration configuration) :
             var records = mx.Answers.MxRecords().ToArray();
             if (records.Length > 0)
             {
-                return records.All(x => !string.IsNullOrEmpty(x.Exchange.Value.TrimEnd('.')));
+                return records.Any(x => !string.IsNullOrEmpty(x.Exchange.Value.TrimEnd('.')));
             }
 
-            if ((int)mx.Header.ResponseCode == 3)
+            if (mx.Header.ResponseCode == DnsHeaderResponseCode.NotExistentDomain)
             {
                 return false;
             }
@@ -48,15 +56,25 @@ public sealed class EmailDeliverabilityValidator(IConfiguration configuration) :
                 throw ApiContract.Unavailable();
             }
             var ipv4 = await dns.QueryAsync(domain, QueryType.A, cancellationToken: ct);
+            EnsureDnsAvailable(ipv4);
             if (ipv4.Answers.ARecords().Any())
             {
                 return true;
             }
 
             var ipv6 = await dns.QueryAsync(domain, QueryType.AAAA, cancellationToken: ct);
+            EnsureDnsAvailable(ipv6);
             return ipv6.Answers.AaaaRecords().Any();
         }
-        catch (DnsResponseException)
+        catch (Exception exception) when (exception is DnsResponseException or TimeoutException or SocketException || exception is OperationCanceledException && !ct.IsCancellationRequested)
+        {
+            throw ApiContract.Unavailable();
+        }
+    }
+
+    private static void EnsureDnsAvailable(IDnsQueryResponse response)
+    {
+        if (response.Header.ResponseCode is not (DnsHeaderResponseCode.NoError or DnsHeaderResponseCode.NotExistentDomain))
         {
             throw ApiContract.Unavailable();
         }

@@ -9,3 +9,9 @@
 - Verificar ambos correos y enlaces después de publicar las plantillas. Comprobar correo sin confirmar (403 CORREO_NO_VERIFICADO), confirmación seguida de login, recuperación y rechazo del enlace reutilizado.
 
 Referencias: [plantillas de correo](https://supabase.com/docs/guides/auth/auth-email-templates) y [URLs de retorno](https://supabase.com/docs/guides/auth/redirect-urls).
+
+- En Email provider, habilitar Require current password when changing password. La API exige la contraseña actual y verifica un login de prueba antes del cambio; envía también current_password. Supabase exime el token de recuperación de ese requisito. Verificar que restablecimiento por correo sigue funcionando.
+
+## Evidencia de configuración (21/12/2026)
+
+En AutoCheckBD, Supabase confirmó el guardado de las plantillas de confirmación y recuperación, Site URL https://autocheck-fe-chi.vercel.app y los redirects exactos /login y /restablecimiento. Se verificaron Confirm email y SMTP personalizado habilitados, y se activó Require current password when updating. Queda validar entrega real y uso único de enlaces en una cuenta de prueba autorizada, y verificar click tracking en SendGrid.
