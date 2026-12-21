@@ -88,6 +88,8 @@ Antes de desplegar esta versión, aplicar la migración `TrackGeminiQuota` con e
 
 ## Persistencia, migración y operación
 
+IU-03 / RS-03 / PA-11 / PA-13: la publicación de marcas, modelos y colores requiere administrador global y sesión activa. La función de PostgreSQL valida el actor y la marca activa, vincula solicitudes pendientes coincidentes y registra la auditoría en la misma transacción. Aplicar la migración `EnableAdminVehicleCatalog` con el rol de migración antes de habilitar la publicación desde el frontend.
+
 El esquema `autocheck` es privado: no se otorgan accesos Data API a anon/authenticated. La API aplica filtros incluso si la conexión de servidor tiene privilegios elevados. Usar un rol SQL de ejecución con mínimos privilegios y un rol separado para migraciones; no conectar el navegador con la conexión privada. Las tablas fuera de esquemas expuestos no requieren habilitar Data API.
 
 La primera migración crea el modelo; la segunda agrega restricciones, historial inmutable y un puente opcional de usuarios/centros del esquema documentado si existen sus tablas. Convierte Propietario → Ciudadano y AdminTaller/AdminINTRANT → Administrador, preservando permisos/alcance; inspectores o administradores locales sin centro válido quedan inactivos. Las tablas originales se conservan. La importación de otros datos operativos de una base existente requiere inventario y migración revisada; no se presupone que el SQL documental esté desplegado.

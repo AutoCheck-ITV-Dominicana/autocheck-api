@@ -14,45 +14,45 @@ public static class CrearEntradaCatalogoEndpoint
             .WithTags("Vehiculos").Document<CatalogResponse>("CrearEntradaCatalogo", "IU-03 / RS-03", 201);
 
     private static async Task<IResult> Create(CatalogEntryInput input, AutoCheckDb db, AppActor actor,
-        HttpContext http, TimeProvider clock, CancellationToken ct)
+        HttpContext http, TimeProvider clock, IValidator<CatalogEntryInput> validator, CancellationToken ct)
     {
         RequireGlobalAdmin(actor);
-        var name = input.Nombre?.Trim().Normalize() ?? "";
-        if (!VehicleCatalog.Contains(input.Tipo) || name.Length is < 1 or > 80 || !VehicleCatalog.ValidName(name) ||
-            (input.Tipo == "modelos") != input.MarcaId.HasValue || input.MarcaId == Guid.Empty)
+        var validation = await validator.ValidateAsync(input, ct);
+        if (!validation.IsValid)
         {
-            throw ApiContract.Invalid("Indica un nombre válido y selecciona la marca si estás registrando un modelo.");
+            throw ApiContract.Invalid(validation.Errors[0].ErrorMessage);
         }
 
+        var name = input.Nombre.Trim().Normalize();
+        var key = VehicleCatalog.Normalize(name);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await db.LockAsync("user:" + actor.Id, ct);
         await db.LockAsync(VehicleCatalog.LockKey, ct);
         await actor.RevalidateAuthority(db, clock, ct);
         RequireGlobalAdmin(actor);
-        if (input.MarcaId is { } brandId &&
-            !await db.Catalog.AnyAsync(x => x.Id == brandId && x.Type == "marcas" && x.Active, ct))
-        {
-            throw ApiContract.Invalid("La marca seleccionada ya no está disponible.");
-        }
-
         var id = Guid.NewGuid();
-        var key = VehicleCatalog.Normalize(name);
         var now = clock.GetUtcNow();
-        var created = await db.Database.SqlQuery<bool>(
-            $"SELECT autocheck.create_vehicle_catalog_entry({id}, {input.Tipo}, {name}, {key}, {input.MarcaId}, {now}) AS \"Value\"").SingleAsync(ct);
-        if (!created)
+        var result = await db.Database.SqlQuery<string>(
+            $"SELECT autocheck.create_vehicle_catalog_entry({id}, {input.Tipo}, {name}, {key}, {input.MarcaId}, {now}, {actor.Id}, {actor.SessionId}, {http.TraceIdentifier}, {http.Connection.RemoteIpAddress}) AS \"Value\"").SingleAsync(ct);
+        switch (result)
         {
-            throw ApiContract.Conflict("REGISTRO_DUPLICADO", "Ya existe una opción con ese nombre en el catálogo.");
+            case "CREADO":
+                break;
+            case "SESION_EXPIRADA":
+                throw new ApiException(401, "SESION_EXPIRADA", "La sesión expiró o fue revocada.");
+            case "ACCESO_DENEGADO":
+                AppActor.Deny();
+                break;
+            case "MARCA_INVALIDA":
+                throw ApiContract.Invalid("La marca seleccionada ya no está disponible.");
+            case "SOLICITUD_INVALIDA":
+                throw ApiContract.Invalid("Indica un nombre válido para el catálogo.");
+            case "REGISTRO_DUPLICADO":
+                throw ApiContract.Conflict("REGISTRO_DUPLICADO", "Ya existe una opción con ese nombre en el catálogo.");
+            default:
+                throw new InvalidOperationException("Resultado de publicación desconocido.");
         }
-
         var response = new CatalogResponse(id, name, input.MarcaId);
-        db.Audit.Add(new AuditEvent
-        {
-            ActorId = actor.Id, At = now, Operation = "CREAR_ENTRADA_CATALOGO", Entity = id.ToString(),
-            Outcome = "CONFIRMADO", Correlation = http.TraceIdentifier,
-            After = ApiReply.Serialize(new { input.Tipo, response.Nombre, response.PadreId })
-        });
-        await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return TypedResults.Json(response, statusCode: StatusCodes.Status201Created);
     }

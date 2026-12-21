@@ -27,7 +27,7 @@ Guardar el lote previo y, para una corrección, publicar otro CSV con los valore
 
 ## Registrar opciones en el portal
 
-Un administrador global puede abrir **Catálogo vehicular** en el menú de administración, elegir marca, modelo o color y guardar el nombre. Para un modelo debe seleccionar una marca activa. La opción queda disponible de inmediato y la API registra el administrador que la creó. Las solicitudes pendientes que coinciden con el nombre normalizado y con la marca, cuando corresponda, pasan a «Disponible».
+Un administrador global puede abrir **Catálogo vehicular** en el menú de administración, elegir marca, modelo o color y guardar el nombre. Para un modelo debe seleccionar una marca activa. El nombre admite hasta 80 caracteres tras normalizar a NFC y su clave de búsqueda hasta 160. La opción queda disponible de inmediato y la API registra el administrador que la creó. Las solicitudes pendientes que coinciden con el nombre normalizado y con la marca, cuando corresponda, pasan a «Disponible».
 
 ## Revisar solicitudes
 
