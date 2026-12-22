@@ -70,14 +70,15 @@ read -rp 'Digest GHCR aprobado (sha256:…): ' DIGEST
 [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
 IMAGE="ghcr.io/eavicioso/autocheck-api@$DIGEST"
 docker --config "$(mktemp -d)" pull "$IMAGE"
-az containerapp update -g "$RG" -n "$APP" --container-name api --image "$IMAGE" \
+SUFFIX="init-$(date +%s)"
+az containerapp update -g "$RG" -n "$APP" --container-name api --image "$IMAGE" --revision-suffix "$SUFFIX" \
   --min-replicas 1 --max-replicas 1 --cpu 0.5 --memory 1Gi \
   --set-env-vars Workers__Enabled=true Supabase__RealtimePrivate=true \
   AllowedOrigins=https://autocheck-fe-chi.vercel.app \
   Certificates__FrontendBaseUrl=https://autocheck-fe-chi.vercel.app \
   Certificates__PublicBaseUrl="$API_URL" -o none
-az containerapp show -g "$RG" -n "$APP" -o json | jq -e --arg image "$IMAGE" '
-  .properties | .latestReadyRevisionName != null and .latestReadyRevisionName == .latestRevisionName
+az containerapp revision show -g "$RG" -n "$APP" --revision "$APP--$SUFFIX" -o json | jq -e --arg image "$IMAGE" '
+  .properties | .active == true and .runningState == "Running" and .healthState == "Healthy"
   and any(.template.containers[]; .name=="api" and .image==$image)'
 curl -fsS "$API_URL/health" | jq -e '.status=="Healthy"'
 curl -fsS "$API_URL/health/ready" | jq -e '.status=="Ready"'
@@ -122,6 +123,8 @@ gh workflow run deploy-production.yml -R "$REPO" --ref main
 Esperar el workflow verde. En Vercel Production ajustar `AUTOCHECK_API_URL` al valor real de `API_URL`, `NEXT_PUBLIC_SUPABASE_REALTIME_PRIVATE=true` y redesplegar. Conservar la integración Git con main. Comprobar `/api/health/backend`, autenticación por rol, Realtime privado, outbox, correo, Atlas, Gemini, PDF y QR (PA-01 a PA-13). Conservar B1 durante la comprobación. No declarar el corte hasta validar el origen efectivo.
 
 ## Operación y recuperación
+
+Cada ejecución usa `r<run_id>-<run_attempt>` y reserva `-rb` para la recuperación automática del mismo intento. Se consulta la revisión por nombre y se verifica actividad, estado Running, salud Healthy e imagen exacta del contenedor api. Ambos endpoints deben responder HTTP 200 con el estado esperado. Azure puede devolver `latestReadyRevisionName=null` incluso con la revisión activa y saludable.
 
 [Deploy Production](../.github/workflows/deploy-production.yml) usa el SHA del push verde de Backend CI. La ejecución manual sin input también exige CI verde de main. Solo se aplica SQL aditivo revisado, con respaldo verificado si hay cambios. Bloquear cambios destructivos en revisión. La etiqueta main identifica la publicación más reciente, no necesariamente la revisión que atiende tráfico. Integrar primero la API y esperar su despliegue antes de integrar consumidores nuevos en Vercel.
 
