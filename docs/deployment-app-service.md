@@ -1,5 +1,7 @@
 # Despliegue académico en Azure App Service
 
+El destino aprobado es [Azure Container Apps](deployment-container-apps.md). Mantener esta referencia durante la transición y confirmar el origen de Vercel antes de retirar el servicio anterior.
+
 El 18 de diciembre de 2026 se creó el plan Linux B1 `asp-autocheck-prod` en East US 2 dentro de `rg-autocheck-prod` (Azure for Students). West US 2 volvió a rechazar B1 por cuota cero. La aplicación `autocheck-api-prod` usa App Service for Containers según RD-05 y RD-06.
 
 - API pública: [salud](https://autocheck-api-prod.azurewebsites.net/health) y [preparación](https://autocheck-api-prod.azurewebsites.net/health/ready).
