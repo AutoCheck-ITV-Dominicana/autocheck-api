@@ -206,9 +206,9 @@ public sealed class LifecycleRemediationTests : DatabaseTest
                 ("registro", new
                 {
                     correo = throwsTimeout ? "new-timeout@example.test" : "new-408@example.test",
-                    contrasena = "Synthetic12345",
+                    contrasena = "Synthetic12345!",
                     nombre = "Prueba",
-                    cedula = throwsTimeout ? "900-0000009-0" : "900-0000004-0"
+                    cedula = throwsTimeout ? "900-0000009-2" : "900-0000004-3"
                 })
             })
             {
@@ -238,7 +238,7 @@ public sealed class LifecycleRemediationTests : DatabaseTest
         using var rejectedClient = rejectedApp.CreateClient();
         using var client = App.CreateClient();
 
-        var request = new { correo = "rechazado@example.test", contrasena = "Abc12345", nombre = "Prueba", cedula = "900-0000010-0" };
+        var request = new { correo = "rechazado@example.test", contrasena = "Abc12345!", nombre = "Prueba", cedula = "900-0000010-0" };
         using var rejection = await rejectedClient.PostAsJsonAsync("/api/auth/registro", request);
         Assert.Equal(HttpStatusCode.BadRequest, rejection.StatusCode);
         using var retry = await client.PostAsJsonAsync("/api/auth/registro",

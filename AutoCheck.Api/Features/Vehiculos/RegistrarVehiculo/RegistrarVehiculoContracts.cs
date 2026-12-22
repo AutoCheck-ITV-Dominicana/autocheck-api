@@ -8,6 +8,6 @@ namespace AutoCheck.Api.Features.Vehiculos.RegistrarVehiculo;
 public sealed record RegisterVehicleRequest(string Matricula, string Vin, int Anio, Guid ModeloId, Guid ColorId, long? Version = null)
     : VehicleRequest(Matricula, Vin, Anio, ModeloId, ColorId, Version);
 
-public sealed class RegisterVehicleValidator : VehicleValidator<RegisterVehicleRequest>;
+public sealed class RegisterVehicleValidator(TimeProvider clock, IConfiguration configuration) : VehicleValidator<RegisterVehicleRequest>(clock, configuration);
 
 public sealed record Snapshot(Guid OwnerId, long Version, DateTimeOffset? ArchivedAt, bool ActiveOwner, bool CatalogValid);

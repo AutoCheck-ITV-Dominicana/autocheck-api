@@ -30,7 +30,17 @@ public sealed class Data(AutoCheckDb db, TimeProvider clock) : IData
             db.Audit.Add(new() { At = now, Operation = "FIN_BLOQUEO", Entity = ApiContract.Hash(email), Outcome = "DESBLOQUEADO", Correlation = http.TraceIdentifier });
         }
 
-        var session = await authenticate(new AttemptSnapshot(counter.Failures, counter.LockedUntil), ct);
+        ProviderSession? session;
+        ApiException? unverified = null;
+        try
+        {
+            session = await authenticate(new AttemptSnapshot(counter.Failures, counter.LockedUntil), ct);
+        }
+        catch (ApiException error) when (error.Code == ApiErrorCode.CorreoNoVerificado.Wire())
+        {
+            session = null;
+            unverified = error;
+        }
         now = clock.GetUtcNow();
         if (session is null)
         {
@@ -42,9 +52,13 @@ public sealed class Data(AutoCheckDb db, TimeProvider clock) : IData
                 db.Audit.Add(new() { At = now, Operation = "INICIO_BLOQUEO", Entity = ApiContract.Hash(email), Outcome = "BLOQUEADO", Correlation = http.TraceIdentifier });
             }
 
+            if (unverified is not null)
+            {
+                db.Audit.Add(new() { At = now, Operation = "LOGIN", Entity = ApiContract.Hash(email), Outcome = "CORREO_NO_VERIFICADO", Correlation = http.TraceIdentifier });
+            }
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
-            throw new ApiException(401, ApiErrorCode.CredencialesInvalidas, "Credenciales inválidas.");
+            throw unverified ?? new ApiException(401, ApiErrorCode.CredencialesInvalidas, "Credenciales inválidas.");
         }
 
         var user = await db.Users.SingleOrDefaultAsync(x => x.AuthId == session.AuthId, ct);

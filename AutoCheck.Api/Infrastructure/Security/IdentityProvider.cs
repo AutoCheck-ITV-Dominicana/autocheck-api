@@ -25,6 +25,7 @@ public interface IIdentityProvider
     Task Recover(string email, CancellationToken ct);
     Task<ProviderRecovery> ValidateRecovery(string tokenHash, CancellationToken ct);
     Task<Guid> Reset(string recoveryToken, string password, CancellationToken ct);
+    Task<Guid> ChangePassword(string accessToken, string currentPassword, string password, CancellationToken ct);
     Task Logout(string accessToken, CancellationToken ct);
 }
 
@@ -98,6 +99,28 @@ public sealed class SupabaseIdentity(HttpClient http, IConfiguration configurati
 
         if (!response.IsSuccessStatusCode)
         {
+            if (grant == "password" && response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Forbidden or HttpStatusCode.UnprocessableEntity)
+            {
+                try
+                {
+                    await using var content = await response.Content.ReadAsStreamAsync(ct);
+                    var buffer = new byte[4097];
+                    var length = await content.ReadAtLeastAsync(buffer, buffer.Length, throwOnEndOfStream: false, cancellationToken: ct);
+                    if (length == buffer.Length)
+                    {
+                        return null;
+                    }
+                    using var error = JsonDocument.Parse(buffer.AsMemory(0, length));
+                    if (error.RootElement.ValueKind == JsonValueKind.Object && error.RootElement.TryGetProperty("error_code", out var code) && code.ValueKind == JsonValueKind.String && code.GetString() == "email_not_confirmed")
+                    {
+                        throw new ApiException(403, ApiErrorCode.CorreoNoVerificado, "Confirma tu correo electrónico antes de iniciar sesión.");
+                    }
+                }
+                catch (JsonException)
+                {
+                    // Malformed provider errors remain generic.
+                }
+            }
             return null;
         }
 
@@ -118,9 +141,15 @@ public sealed class SupabaseIdentity(HttpClient http, IConfiguration configurati
         }
     }
 
-    public async Task<Guid> Reset(string recoveryToken, string password, CancellationToken ct)
+    public Task<Guid> Reset(string recoveryToken, string password, CancellationToken ct) =>
+        UpdatePassword(recoveryToken, new { password }, ct);
+
+    public Task<Guid> ChangePassword(string accessToken, string currentPassword, string password, CancellationToken ct) =>
+        UpdatePassword(accessToken, new { current_password = currentPassword, password }, ct);
+
+    private async Task<Guid> UpdatePassword(string accessToken, object body, CancellationToken ct)
     {
-        using var response = await Send(HttpMethod.Put, "user", new { password }, ct, recoveryToken);
+        using var response = await Send(HttpMethod.Put, "user", body, ct, accessToken);
         if ((int)response.StatusCode is 400 or 401 or 403 or 404 or 422)
         {
             throw new RecoveryRejectedException();

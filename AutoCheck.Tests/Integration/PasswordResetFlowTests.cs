@@ -17,8 +17,45 @@ namespace AutoCheck.Tests.Integration;
 public sealed class PasswordResetFlowTests : DatabaseTest
 {
     private Guid additionalSessionId;
+
+    [IntegrationFact]
+    public async Task AuthenticatedPasswordChangeRevokesSessionsAndRecordsAudit()
+    {
+        using var anonymous = App.CreateClient();
+        var request = new { contrasenaActual = "Abc12345!", nuevaContrasena = "Changed123!" };
+        using var denied = await anonymous.PostAsJsonAsync("/api/auth/cambio-contrasena", request);
+        Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+        using var weak = await Citizen.PostAsJsonAsync("/api/auth/cambio-contrasena", new { contrasenaActual = "Abc12345!", nuevaContrasena = "weak1234" });
+        Assert.Equal(HttpStatusCode.BadRequest, weak.StatusCode);
+        using var wrong = await Citizen.PostAsJsonAsync("/api/auth/cambio-contrasena", request with { contrasenaActual = "incorrecta" });
+        Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
+        Assert.Equal("Abc12345!", App.Identity.Accounts["ciudadano@example.test"].Password);
+        Assert.False(await WithDb(db => db.PasswordResets.AnyAsync(x => x.UserId == CitizenId)));
+        using var changed = await Citizen.PostAsJsonAsync("/api/auth/cambio-contrasena", request);
+        Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
+        Assert.Equal("Changed123!", App.Identity.Accounts["ciudadano@example.test"].Password);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Citizen.GetAsync("/api/usuarios/me")).StatusCode);
+        Assert.True(await WithDb(db => db.Audit.AnyAsync(x => x.ActorId == CitizenId && x.Operation == "CAMBIO_CONTRASENA" && x.Outcome == "SESIONES_REVOCADAS")));
+    }
+    [IntegrationFact]
+    public async Task RejectedPasswordChangeRetainsSessionAndAuditsCorrectOperation()
+    {
+        App.Identity.RejectReset = true;
+        using var response = await Citizen.PostAsJsonAsync("/api/auth/cambio-contrasena", new
+        {
+            contrasenaActual = "Abc12345!",
+            nuevaContrasena = "Changed123!"
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Citizen.GetAsync("/api/usuarios/me")).StatusCode);
+        Assert.True(await WithDb(db => db.Audit.AnyAsync(x => x.ActorId == CitizenId
+            && x.Operation == "CAMBIO_CONTRASENA_RECHAZADO" && x.Outcome == PasswordResetStates.Rejected)));
+        Assert.False(await WithDb(db => db.Audit.AnyAsync(x => x.ActorId == CitizenId
+            && x.Operation == "RESTABLECIMIENTO_RECHAZADO")));
+    }
+
     private static Task<HttpResponseMessage> Reset(HttpClient client, CancellationToken ct = default) =>
-        client.PostAsJsonAsync("/api/auth/restablecimiento", new { token = "ciudadano@example.test", nuevaContrasena = "Nueva12345" }, ct);
+        client.PostAsJsonAsync("/api/auth/restablecimiento", new { token = "ciudadano@example.test", nuevaContrasena = "Nueva12345!" }, ct);
 
     [IntegrationFact]
     public async Task DatabaseOutageAfterAuthSuccessRecoversAcrossHostRestart()
@@ -28,7 +65,7 @@ public sealed class PasswordResetFlowTests : DatabaseTest
         using var anonymous = App.CreateClient();
         using var response = await Reset(anonymous);
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        Assert.Equal("Nueva12345", App.Identity.Accounts["ciudadano@example.test"].Password);
+        Assert.Equal("Nueva12345!", App.Identity.Accounts["ciudadano@example.test"].Password);
         Assert.Equal(1, App.Identity.ResetCalls);
         App.ResetConnection.Offline = false;
         await AssertBlockedBeforeReconciliation();
@@ -51,7 +88,7 @@ public sealed class PasswordResetFlowTests : DatabaseTest
         using var anonymous = App.CreateClient();
         using var response = await Reset(anonymous);
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        Assert.Equal("Nueva12345", App.Identity.Accounts["ciudadano@example.test"].Password);
+        Assert.Equal("Nueva12345!", App.Identity.Accounts["ciudadano@example.test"].Password);
         await AssertBlockedBeforeReconciliation();
         Assert.True(await WithDb(db => db.Sessions.AnyAsync(x => x.UserId == CitizenId && !x.Revoked)));
         await WithDb(db => db.Database.ExecuteSqlRawAsync("DROP TRIGGER fail_reset_commit ON autocheck.\"AuditEvent\"; DROP FUNCTION autocheck.fail_reset_commit();"));
@@ -88,7 +125,7 @@ public sealed class PasswordResetFlowTests : DatabaseTest
         release.SetResult();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await response);
         await WaitUntil(() => WithDb(db => db.PasswordResets.AnyAsync(x => x.State == PasswordResetStates.Completed)));
-        Assert.Equal("Nueva12345", App.Identity.Accounts["ciudadano@example.test"].Password);
+        Assert.Equal("Nueva12345!", App.Identity.Accounts["ciudadano@example.test"].Password);
         await AssertRevokedAndOtherUserUnaffected();
     }
 
@@ -101,7 +138,7 @@ public sealed class PasswordResetFlowTests : DatabaseTest
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Citizen.GetAsync("/api/usuarios/me")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Inspector.GetAsync("/api/usuarios/me")).StatusCode);
-        Assert.Equal("Abc12345", App.Identity.Accounts["ciudadano@example.test"].Password);
+        Assert.Equal("Abc12345!", App.Identity.Accounts["ciudadano@example.test"].Password);
         Assert.Equal(PasswordResetStates.Rejected, await WithDb(db => db.PasswordResets.Select(x => x.State).SingleAsync()));
         Assert.Equal(0, await WithDb(db => db.Users.Where(x => x.Id == CitizenId).Select(x => x.SessionVersion).SingleAsync()));
         App.Clock.Advance(TimeSpan.FromMinutes(1));
@@ -113,7 +150,7 @@ public sealed class PasswordResetFlowTests : DatabaseTest
     public async Task InvalidTokenNeverCreatesBarrierOrCallsPasswordMutation()
     {
         using var anonymous = App.CreateClient();
-        using var response = await anonymous.PostAsJsonAsync("/api/auth/restablecimiento", new { token = "invalid-recovery-token", nuevaContrasena = "Nueva12345" });
+        using var response = await anonymous.PostAsJsonAsync("/api/auth/restablecimiento", new { token = "invalid-recovery-token", nuevaContrasena = "Nueva12345!" });
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal(0, App.Identity.ResetCalls);
         Assert.Equal(0, await WithDb(db => db.PasswordResets.CountAsync()));
@@ -134,7 +171,7 @@ public sealed class PasswordResetFlowTests : DatabaseTest
             messages = await db.Outbox.AsNoTracking().ToListAsync(),
             audit = await db.Audit.AsNoTracking().ToListAsync()
         }));
-        Assert.DoesNotContain("Nueva12345", persisted);
+        Assert.DoesNotContain("Nueva12345!", persisted);
         Assert.DoesNotContain("ciudadano@example.test", persisted);
     }
 
@@ -145,7 +182,7 @@ public sealed class PasswordResetFlowTests : DatabaseTest
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         App.Identity.AfterLogin = async () => { entered.SetResult(); await release.Task; };
         using var anonymous = App.CreateClient();
-        var login = anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345" });
+        var login = anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345!" });
         await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
         using var reset = await Reset(anonymous);
         Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
@@ -177,7 +214,7 @@ public sealed class PasswordResetFlowTests : DatabaseTest
         using var anonymous = App.CreateClient();
         using var response = await Reset(anonymous);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        using var login = await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Nueva12345" });
+        using var login = await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Nueva12345!" });
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
         using var body = JsonDocument.Parse(await login.Content.ReadAsStringAsync());
         anonymous.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", body.RootElement.GetProperty("accessToken").GetString());
@@ -202,7 +239,7 @@ public sealed class PasswordResetFlowTests : DatabaseTest
         Assert.Equal(HttpStatusCode.Unauthorized, (await Citizen.GetAsync("/api/usuarios/me")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Inspector.GetAsync("/api/usuarios/me")).StatusCode);
         using var anonymous = App.CreateClient();
-        using var login = await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345" });
+        using var login = await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345!" });
         Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode);
     }
 

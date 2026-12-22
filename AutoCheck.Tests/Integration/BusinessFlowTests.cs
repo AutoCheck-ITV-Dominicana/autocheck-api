@@ -34,13 +34,13 @@ public partial class BusinessFlowTests : DatabaseTest
     public async Task PA01RegistrationValidatesAndPreventsDuplicateAccounts()
     {
         using var anonymous = App.CreateClient();
-        const string cedula = "900-0000001-0";
+        const string cedula = "900-0000001-9";
         const string correo = "nuevo@example.test";
-        const string contrasena = "Abc12345";
+        const string contrasena = "Abc12345!";
         var missing = await Json(await anonymous.PostAsJsonAsync("/api/auth/registro",
             new { correo, contrasena, nombre = "Prueba" }), HttpStatusCode.BadRequest);
         Assert.True(missing.GetProperty("errors").TryGetProperty("Cedula", out _));
-        foreach (var documento in new object?[] { null, "", "90000000010", "９００-0000001-0", cedula + "\n", 90000000010L, new { value = cedula } })
+        foreach (var documento in new object?[] { null, "", "90000000010", "900-0000001-0", "９００-0000001-0", cedula + "\n", 90000000010L, new { value = cedula } })
         {
             var invalid = await Json(await anonymous.PostAsJsonAsync("/api/auth/registro",
                 new { correo, contrasena, nombre = "Prueba", cedula = documento }), HttpStatusCode.BadRequest);
@@ -63,7 +63,7 @@ public partial class BusinessFlowTests : DatabaseTest
         await Json(await anonymous.PostAsJsonAsync("/api/auth/registro", request), HttpStatusCode.Conflict);
 
         var duplicate = await Json(await anonymous.PostAsJsonAsync("/api/auth/registro",
-            request with { correo = "duplicado@example.test" }), HttpStatusCode.Conflict);
+            request with { correo = "duplicado@example.test", cedula = cedula.Replace("-", "") }), HttpStatusCode.Conflict);
         Assert.Equal("CEDULA_EXISTENTE", duplicate.GetProperty("codigo").GetString());
         Assert.True(duplicate.GetProperty("errors").TryGetProperty("cedula", out _));
         Assert.Equal(1, await WithDb(db => db.Users.CountAsync(user => user.Cedula == cedula)));
@@ -97,10 +97,10 @@ public partial class BusinessFlowTests : DatabaseTest
     public async Task ConcurrentCitizenRegistrationsCreateOneIdentityForTheSameCedula()
     {
         using var anonymous = App.CreateClient();
-        const string cedula = "900-0000003-0";
+        const string cedula = "900-0000003-5";
         var emails = new[] { "primero@example.test", "segundo@example.test" };
         var responses = await Task.WhenAll(emails.Select(correo => anonymous.PostAsJsonAsync("/api/auth/registro",
-            new { correo, contrasena = "Abc12345", nombre = "Ciudadano", cedula })));
+            new { correo, contrasena = "Abc12345!", nombre = "Ciudadano", cedula })));
         try
         {
             Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
@@ -125,7 +125,7 @@ public partial class BusinessFlowTests : DatabaseTest
     {
         using var client = App.CreateClient();
         const string cedula = "900-0000005-0";
-        var request = new { correo = "incierto@example.test", contrasena = "Abc12345", nombre = "Prueba", cedula };
+        var request = new { correo = "incierto@example.test", contrasena = "Abc12345!", nombre = "Prueba", cedula };
         App.Identity.AfterRegister = _ => throw new TimeoutException();
 
         await Json(await client.PostAsJsonAsync("/api/auth/registro", request), HttpStatusCode.ServiceUnavailable);
@@ -148,7 +148,7 @@ public partial class BusinessFlowTests : DatabaseTest
     public async Task CedulaIndexConflictReturnsFieldErrorEvenForAnArchivedAccount()
     {
         using var client = App.CreateClient();
-        const string cedula = "900-0000006-0";
+        const string cedula = "900-0000006-8";
         App.Identity.AfterRegister = async _ =>
         {
             await WithDb(async db =>
@@ -162,7 +162,7 @@ public partial class BusinessFlowTests : DatabaseTest
             });
         };
 
-        var request = new { correo = "conflicto@example.test", contrasena = "Abc12345", nombre = "Prueba", cedula };
+        var request = new { correo = "conflicto@example.test", contrasena = "Abc12345!", nombre = "Prueba", cedula };
         var conflict = await Json(await client.PostAsJsonAsync("/api/auth/registro", request), HttpStatusCode.Conflict);
         Assert.Equal("CEDULA_EXISTENTE", conflict.GetProperty("codigo").GetString());
         var errors = conflict.GetProperty("errors").GetProperty("cedula");
@@ -180,8 +180,8 @@ public partial class BusinessFlowTests : DatabaseTest
     public async Task PA10OtherOwnerCannotReadHistoryEvenWithSpoofedAdminJWTRole()
     {
         using var anonymous = App.CreateClient();
-        await Json(await anonymous.PostAsJsonAsync("/api/auth/registro", new { correo = "otro@example.test", contrasena = "Abc12345", nombre = "Otro", cedula = "900-0000002-0" }), HttpStatusCode.Created);
-        var login = await Json(await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "otro@example.test", contrasena = "Abc12345" }));
+        await Json(await anonymous.PostAsJsonAsync("/api/auth/registro", new { correo = "otro@example.test", contrasena = "Abc12345!", nombre = "Otro", cedula = "900-0000002-7" }), HttpStatusCode.Created);
+        var login = await Json(await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "otro@example.test", contrasena = "Abc12345!" }));
         anonymous.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", login.GetProperty("accessToken").GetString());
         Assert.Equal(HttpStatusCode.Forbidden, (await anonymous.GetAsync($"/api/vehiculos/{VehicleId}/historial")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Inspector.GetAsync($"/api/vehiculos/{VehicleId}/historial")).StatusCode);
@@ -596,6 +596,17 @@ public partial class BusinessFlowTests : DatabaseTest
     }
 
     [IntegrationFact]
+    public async Task UnverifiedLoginReturnsExplicitCodeAndPreservesFailureCounter()
+    {
+        using var anonymous = App.CreateClient();
+        App.Identity.EmailUnverified = true;
+        var blocked = await Json(await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345!" }), HttpStatusCode.Forbidden);
+        Assert.Equal("CORREO_NO_VERIFICADO", blocked.GetProperty("codigo").GetString());
+        Assert.Equal(1, await WithDb(db => db.AccountLocks.Where(x => x.Email == "ciudadano@example.test").Select(x => x.Failures).SingleAsync()));
+        Assert.True(await WithDb(db => db.Audit.AnyAsync(x => x.Operation == "LOGIN" && x.Outcome == "CORREO_NO_VERIFICADO")));
+    }
+
+    [IntegrationFact]
     public async Task PA02cFiveFailuresBlockWithoutExtendingAndUnlockAt15Minutes()
     {
         using var anonymous = App.CreateClient();
@@ -606,10 +617,10 @@ public partial class BusinessFlowTests : DatabaseTest
 
         var until = await WithDb(db => db.AccountLocks.Select(x => x.LockedUntil).SingleAsync());
         App.Clock.Advance(TimeSpan.FromSeconds(899));
-        Assert.Equal(HttpStatusCode.TooManyRequests, (await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345" })).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345!" })).StatusCode);
         Assert.Equal(until, await WithDb(db => db.AccountLocks.Select(x => x.LockedUntil).SingleAsync()));
         App.Clock.Advance(TimeSpan.FromSeconds(1));
-        await Json(await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345" }));
+        await Json(await anonymous.PostAsJsonAsync("/api/auth/login", new { correo = "ciudadano@example.test", contrasena = "Abc12345!" }));
         Assert.Equal(0, await WithDb(db => db.AccountLocks.Select(x => x.Failures).SingleAsync()));
     }
 

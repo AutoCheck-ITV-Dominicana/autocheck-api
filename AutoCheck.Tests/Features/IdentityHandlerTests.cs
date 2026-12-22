@@ -100,9 +100,25 @@ public sealed class IdentityHandlerTests
             var registered = await call.Arg<Func<CancellationToken, Task<ProviderRegistration>>>()(cancellation.Token);
             return new Register.RegistrationResponse(registered.AuthId, "PENDIENTE");
         });
-        _ = await new Register.Handler(data, provider).Execute(new("  User@Example.test  ", "synthetic", " Ana ", "900-0000001-0"), new DefaultHttpContext(), cancellation.Token);
+        var emailValidator = Substitute.For<AutoCheck.Api.Features.Auth.Common.IEmailDeliverabilityValidator>();
+        emailValidator.IsDeliverable("user@example.test", cancellation.Token).Returns(true);
+        _ = await new Register.Handler(data, provider, emailValidator).Execute(new("User@Example.test", "synthetic", " Ana ", "900-0000001-9"), new DefaultHttpContext(), cancellation.Token);
         await provider.Received(1).Register("user@example.test", "synthetic", cancellation.Token);
     }
+    [Fact]
+    public async Task RegistrationRejectsUndeliverableDomainBeforeDatabaseOrProvider()
+    {
+        var data = Substitute.For<Register.IData>();
+        var provider = Substitute.For<IIdentityProvider>();
+        var deliverability = Substitute.For<AutoCheck.Api.Features.Auth.Common.IEmailDeliverabilityValidator>();
+        deliverability.IsDeliverable("user@example.test", Arg.Any<CancellationToken>()).Returns(false);
+        var error = await Assert.ThrowsAsync<ApiException>(() => new Register.Handler(data, provider, deliverability)
+            .Execute(new("user@example.test", "Synthetic123!", "Ana", "900-0000001-9"), new DefaultHttpContext(), default));
+        Assert.Equal(400, error.Status);
+        await provider.DidNotReceive().Register(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await data.DidNotReceive().Execute(Arg.Any<Register.RegisterRequest>(), Arg.Any<HttpContext>(), Arg.Any<Func<CancellationToken, Task<ProviderRegistration>>>(), Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task ResetCannotChangeExternalPasswordWhenDurablePrepareFails()
     {

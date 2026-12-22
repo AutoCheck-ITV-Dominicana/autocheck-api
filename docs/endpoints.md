@@ -5,7 +5,7 @@ Historial de cambios: 1.0 índice inicial; 1.1 contratos Sección C; 1.2 cantida
 
 SRS 1.1. Los esquemas exactos de entrada y salida se publican en `/openapi/v1.json` en desarrollo o con `OpenApi__Enabled=true`.
 
-- `POST /api/auth/registro` exige `cedula` con 11 dígitos ASCII y guiones (`XXX-XXXXXXX-X`). Un valor ausente o inválido devuelve 400 `SOLICITUD_INVALIDA` con el error de campo `Cedula`. Un documento duplicado devuelve 409 `CEDULA_EXISTENTE` con `errors.cedula`. La unicidad incluye cuentas archivadas. El prototipo valida la forma, con datos sintéticos y sin verificación módulo 10 ni contra un padrón.
+- `POST /api/auth/registro` exige `cedula` con 11 dígitos ASCII y guiones opcionales (`XXX-XXXXXXX-X`). Un valor ausente o inválido devuelve 400 `SOLICITUD_INVALIDA` con el error de campo `Cedula`. Un documento duplicado devuelve 409 `CEDULA_EXISTENTE` con `errors.cedula`. La unicidad incluye cuentas archivadas. El registro valida el checksum módulo 10 y normaliza los guiones. La validación no consulta un padrón.
 - `GET /api/usuarios/me`, `GET /api/usuarios/{id}` y `GET /api/usuarios` devuelven `cedula` bajo los permisos vigentes. Las cuentas previas y las creadas administrativamente sin documento devuelven `null`. El login usa `{ correo, contrasena }`.
 - `POST /api/auth/restablecimiento` recibe `token` con el `TokenHash` del enlace de correo y `nuevaContrasena`. El servidor canjea la prueba con Supabase.
 - La verificación QR satisfactoria devuelve `certificadoId`, `emisionUtc`, `centro` y `resultado`. El estado HTTP distingue éxito, ID inexistente (404) e integridad inválida (409). RF-CER-01 y PA-07a requieren retirar el campo público `integridad`. CI reconoce exclusivamente ese cambio previsto en el contrato 200.
@@ -29,6 +29,7 @@ SRS 1.1. Los esquemas exactos de entrada y salida se publican en `/openapi/v1.js
 | POST | `/api/auth/refresh` | CU-02 / RS-10 | 200, 400, 401, 403, 404, 409, 503 |
 | POST | `/api/auth/recuperacion` | IS-04 / RS-11 | 202, 400, 401, 403, 404, 409, 503 |
 | POST | `/api/auth/restablecimiento` | RS-09 / RS-11 | 204, 400, 401, 403, 404, 409, 503 |
+| POST | `/api/auth/cambio-contrasena` | CU-02 / RS-09 / RS-10 / RS-03 | 204, 400, 401, 409, 429, 503 |
 | POST | `/api/auth/logout` | CU-02 / RS-10 | 204, 400, 401, 403, 404, 409, 503 |
 | POST | `/api/auth/actividad` | RS-10: acción explícita del usuario, nunca polling | 204, 400, 401, 403, 404, 409, 503 |
 | GET | `/api/usuarios/me` | 6.2.1.1 / CU-11 | 200, 400, 401, 403, 404, 409, 503 |
@@ -160,3 +161,17 @@ síncronos. Ante error o JSON inválido, 503 antes de 3 segundos con el cuerpo e
 ```json
 {"respuesta":"El servicio de asistencia no está disponible temporalmente. Intenta de nuevo.","categoria":"NO_DETERMINADA","codigo":"SERVICIO_NO_DISPONIBLE"}
 ```
+
+### Remediación identidad y vehículos
+
+- Registro: cédula dominicana de once dígitos, con o sin guiones, checksum obligatorio; se persiste XXX-XXXXXXX-X. Sin espacios. Duplicados, incluidos archivados, conservan 409 CEDULA_EXISTENTE.
+- Registro: correo sin espacios, sintaxis válida, DNS MX o dirección de respaldo y lista configurable de dominios desechables. Las pruebas sustituyen el verificador; no hay sondeos SMTP.
+- Registro, restablecimiento y cambio: mínimo ocho caracteres, mayúscula, minúscula, dígito y símbolo.
+- Login: 403 CORREO_NO_VERIFICADO cuando Auth indica confirmación pendiente. Se cuenta un intento pendiente de verificación como fallo de acceso para conservar RS-11. Cinco intentos fijan el bloqueo de 15 minutos; el quinto aún responde 403 y los posteriores 429 CUENTA_BLOQUEADA. El código específico puede revelar el estado de confirmación cuando Auth lo devuelve, por lo que se mantiene el límite HTTP y el contador por cuenta. El usuario debe confirmar el correo y esperar a que expire un bloqueo vigente.
+- POST /api/auth/cambio-contrasena: Bearer de sesión API vigente, JSON {"contrasenaActual":"...","nuevaContrasena":"..."}, 204. Comprueba la contraseña actual mediante Auth antes de preparar la transición, con el mismo contador RS-11. Envía también current_password a Auth. Un rechazo no revoca sesiones. En éxito, revoca sesiones locales incluyendo la actual; iniciar sesión de nuevo. Errores 400, 401, 409, 503.
+- Vehículos: Vehicles__MaxFutureYearOffset (predeterminado 1) suma al año actual en America/Santo_Domingo en alta y edición.
+- Plantillas y URLs: [configuración Auth](supabase-auth/README.md).
+
+Trazabilidad: CU-01 / PA-01 / RS-09 se endurecen con checksum, DNS y complejidad. CU-02 / PA-02, RS-10/11, IS-01/04 y RS-03 conservan sesión, bloqueo y recuperación, con código de confirmación y cambio autenticado adicionales. RAE-01/02 mantienen controles y auditoría. Estos cambios detallan criterios de aceptación y amplían el contrato; el SRS aprobado debe reconciliarse por el equipo.
+
+EmailValidation__DnsServer permite especificar un resolver mediante IP:puerto en entornos aislados (por defecto se usa el DNS del sistema). La caché del cliente respeta TTL con máximo dos minutos. Errores de transporte y DNS transitorios devuelven 503; la cancelación de petición se propaga.

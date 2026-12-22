@@ -79,6 +79,29 @@ public sealed class PasswordResetProviderTests
         Assert.Equal("CORREO_EXISTENTE", error.Code);
     }
 
+    [Fact]
+    public async Task LoginDistinguishesUnconfirmedEmailWithoutExposingProviderDetails()
+    {
+        using var handler = new AuthResponse(HttpStatusCode.BadRequest, Guid.NewGuid(), """{"error_code":"email_not_confirmed","msg":"private-provider-response"}""");
+        using var http = new HttpClient(handler);
+        var error = await Assert.ThrowsAsync<ApiException>(() => Create(http).Login("owner@example.test", "Synthetic12345!", default));
+        Assert.Equal(403, error.Status);
+        Assert.Equal("CORREO_NO_VERIFICADO", error.Code);
+        Assert.DoesNotContain("private-provider-response", error.Message);
+    }
+
+    [Fact]
+    public async Task ChangePasswordIncludesCurrentPasswordInProviderRequest()
+    {
+        var authId = Guid.NewGuid();
+        using var handler = new AuthResponse(HttpStatusCode.OK, authId, JsonSerializer.Serialize(new { id = authId }));
+        using var http = new HttpClient(handler);
+        Assert.Equal(authId, await Create(http).ChangePassword("synthetic", "Current123!", "Replacement123!", default));
+        using var body = JsonDocument.Parse(handler.Body!);
+        Assert.Equal("Current123!", body.RootElement.GetProperty("current_password").GetString());
+        Assert.Equal("Replacement123!", body.RootElement.GetProperty("password").GetString());
+    }
+
     private static SupabaseIdentity Create(HttpClient http) => new(http, new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
     {
         ["Supabase:Url"] = "https://example.test",

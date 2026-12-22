@@ -9,7 +9,7 @@ public sealed class Validator : AbstractValidator<LoginRequest>
 {
     public Validator()
     {
-        RuleFor(x => x.Correo).NotEmpty().EmailAddress().MaximumLength(254);
+        RuleFor(x => x.Correo).NotEmpty().Must(EmailDeliverabilityValidator.IsValidSyntax).WithMessage("Indica un correo válido.");
         RuleFor(x => x.Contrasena).NotEmpty().MaximumLength(256);
     }
 }
