@@ -1,5 +1,6 @@
 # Allow only inputs needed by AutoCheck.Api/Dockerfile, including the public CA.
 **
+!.editorconfig
 !global.json
 !Directory.Build.props
 !AutoCheck.Api/AutoCheck.Api.csproj
