@@ -1,9 +1,19 @@
+# Allow only inputs needed by AutoCheck.Api/Dockerfile, including the public CA.
+**
+!global.json
+!Directory.Build.props
+!AutoCheck.Api/AutoCheck.Api.csproj
+!AutoCheck.Api/packages.lock.json
+!AutoCheck.Api/appsettings.json
+!AutoCheck.Api/**/*.cs
+!AutoCheck.Api/Assets/NotoSans-Regular.ttf
+!AutoCheck.Api/Assets/OFL.txt
+!AutoCheck.Api/Assets/asistencia-aprobada.txt
+!certs/supabase-prod-ca-2021.crt
 **/bin
 **/obj
-.git
-.vs
-TestResults
+**/.env*
 **/*.pfx
 **/*.pem
-**/.env*
-artifacts
+**/*.key
+**/*.p12

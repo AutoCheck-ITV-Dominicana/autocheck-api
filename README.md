@@ -2,6 +2,7 @@
 
 Prototipo académico del INTEC, SRS aprobado 1.1. .NET 10 Minimal APIs, vertical slices, PostgreSQL/Supabase, outbox y proyección MongoDB. Pagos y certificados son académicos.
 
+- [Despliegue en ACA y rollback por digest](docs/deployment-container-apps.md)
 - [Guía compartida VSA, .NET 10 y C# 14](docs/architecture/AI_Backend_Architecture_Guidelines.md)
 - [Implementación, decisiones y reparto A/B/C](docs/implementation.md)
 - [Observaciones de Engels y seguimiento del PR #1](docs/reviews/pr-1-follow-up.md)

@@ -1,39 +1,136 @@
-# Evaluación de Azure Container Apps para AutoCheck
+# Producción en Azure Container Apps
 
-**Actualización 18/12/2026:** App Service B1 fue provisionado correctamente en East US 2. Consultar el [despliegue vigente en Azure App Service](deployment-app-service.md). Esta evaluación conserva el historial de Container Apps.
+Destino aprobado por el equipo para el prototipo (RD-05 requiere registrar la excepción a App Service, RD-06). La [instancia B1](deployment-app-service.md) permanece disponible durante la transición. No eliminar recursos en esta entrega.
 
-## Decisión y trazabilidad
+## 1. Identidad y permisos
 
-El 16 de diciembre de 2026 Azure for Students rechazó la creación de un plan Linux B1 en West US 2 por cuota cero. La solicitud de subir el límite a una instancia fue rechazada y el portal indicó que la suscripción no es elegible para ampliar esa cuota mediante soporte. La misma suscripción permitió crear el entorno `cae-autocheck-prod` con perfil Consumption en West US 2.
+Ejecutar una vez en Bash con Azure CLI, jq, Docker y gh autenticados. En GitHub, crear el environment `production` de `EAVicioso/autocheck-api`, restringido a la rama `main`, sin tags. Mantener las protecciones y revisión humana de main. Verificar en [OIDC](https://docs.github.com/en/actions/reference/security/oidc) que el subject predeterminado incluya los IDs del propietario y repositorio. Si hay plantilla personalizada, usar el subject exacto del environment. No crear un secreto de cliente.
 
-Se evalúa ejecutar el contenedor .NET 10 en Azure Container Apps con un perfil Consumption. El equipo debe registrar la aprobación del cambio de plataforma antes de declarar conformidad con RD-05. Ese requisito especifica Azure App Service for Containers. Azure Container Apps mantiene el hospedaje del backend en Microsoft Azure bajo RD-06 y el empaquetado Docker. El frontend sigue en Vercel y PostgreSQL, Auth y Realtime siguen en Supabase Cloud. Se conserva GitHub como fuente del equipo.
+```bash
+set -euo pipefail
+SUB=$(az account show --subscription "Azure for Students" --query id -o tsv)
+TENANT=$(az account show --subscription "$SUB" --query tenantId -o tsv)
+RG=rg-autocheck-prod
+APP=autocheck-api
+ENVIRONMENT=cae-autocheck-prod
+ID=id-autocheck-deploy
+REPO=EAVicioso/autocheck-api
+az account set --subscription "$SUB"
+test "$(az account show --query tenantId -o tsv)" = "$TENANT"
+GROUP="/subscriptions/$SUB/resourceGroups/$RG"
+SCOPE="$GROUP/providers/Microsoft.App/containerApps/$APP"
+ENV_SCOPE="$GROUP/providers/Microsoft.App/managedEnvironments/$ENVIRONMENT"
+az identity create -g "$RG" -n "$ID" -l westus2 -o none
+CLIENT=$(az identity show -g "$RG" -n "$ID" --query clientId -o tsv)
+PID_AZ=$(az identity show -g "$RG" -n "$ID" --query principalId -o tsv)
+az identity federated-credential create -g "$RG" --identity-name "$ID" \
+  -n github-autocheck-production --issuer https://token.actions.githubusercontent.com \
+  --subject 'repo:EAVicioso@204635323/autocheck-api@1436549848:environment:production' \
+  --audiences api://AzureADTokenExchange -o none
+az role definition create --role-definition "{
+  \"Name\":\"AutoCheck ACA Deployer\",\"IsCustom\":true,
+  \"Description\":\"Deploy AutoCheck API to ACA\",
+  \"Actions\":[\"Microsoft.App/containerApps/read\",\"Microsoft.App/containerApps/write\",
+    \"Microsoft.App/containerApps/revisions/read\",\"Microsoft.App/managedEnvironments/read\",
+    \"Microsoft.App/managedEnvironments/join/action\"],
+  \"AssignableScopes\":[\"$GROUP\"]
+}" -o none
+for scope in "$SCOPE" "$ENV_SCOPE"; do
+  az role assignment create --assignee-object-id "$PID_AZ" --assignee-principal-type ServicePrincipal \
+    --role "AutoCheck ACA Deployer" --scope "$scope" -o none
+done
+echo "AZURE_CLIENT_ID=$CLIENT"
+```
 
-## Configuración propuesta
+El grupo delimita dónde se puede asignar el rol. Las asignaciones se limitan a la aplicación y a su entorno. El permiso de unión en el entorno evita LinkedAuthorizationFailed. Si ya existe el rol, actualizar su definición conservando su ID. Esperar la propagación de RBAC antes de probar.
 
-- Usar West US 2 para mantener la API cerca de AutoCheckBD, en `us-west-2`.
-- Publicar la imagen Linux amd64 por SHA en Azure Container Registry. Configurar acceso de lectura por identidad administrada y dejar deshabilitado el usuario administrador del registro.
-- Mantener una réplica como mínimo durante toda la operación, incluso después de la aceptación, con `Workers__Enabled=true`. Para la primera validación usar máximo una réplica con 0.5 vCPU y 1 GiB de memoria. Los procesos de fondo procesan el outbox y consolidan métricas incluso sin solicitudes HTTP. Subir recursos solo si las mediciones lo requieren.
-- Configurar HTTPS, puerto interno 8080, comprobación de proceso en `/health` y comprobación de base y migraciones en `/health/ready`. Guardar credenciales del runtime en secretos de Container Apps, usando un rol PostgreSQL acotado y TLS verificado.
-- Configurar `Supabase__RealtimePrivate=true` como variable de entorno del contenedor, deshabilitar el acceso público a canales en Supabase y aplicar las políticas de autorización de Realtime. El frontend debe suscribirse con privacidad habilitada y probar la recepción autenticada y el rechazo de suscripciones públicas antes de asignar tráfico. Véase README.
-- Vincular `https://autocheck-fe-chi.vercel.app` como origen web y destino QR. Pasar a Vercel la URL estable de la API, después de verificar el candidato en la nube.
-- El equipo autorizó AutoCheckBD, que también se usaba para desarrollo. La consulta de solo lectura confirmó las 15 migraciones de este candidato. Verificar el destino y disponer de respaldo antes de futuras migraciones. Mantener el pago simulado y los certificados en alcance académico.
+## 2. Preparar GHCR y la primera revisión
 
-## Estimación con créditos
+1. En GitHub permitir Actions, escritura de paquetes solo al job de publicación y acceso del repositorio al paquete. Tras integrar el workflow, el primer push verde publica en GHCR. Si el paquete está privado, el pull anónimo fallará antes de migrar. Revisar el digest y el escaneo, vincular el paquete al repositorio y en Packages → autocheck-api → Package settings cambiar a Public una sola vez. La operación es irreversible. Usar solo imágenes auditadas.
+2. Comprobar previamente que la BD es compatible con el digest inicial. Para esta transición elegir una versión ya compatible, sin DDL pendiente. Si faltan migraciones detener el corte y revisar SQL, respaldo y destino. No mezclar cambios de esquema con el arranque inicial de ACA.
+3. En ACA conservar el runtime `ConnectionStrings__Postgres` limitado, Auth, SMTP, sandbox y firma mediante referencias a secretos. Configurar `MongoDb__ConnectionString`, `Gemini__ApiKey` mediante secretos, `Gemini__Model` y las salidas a Atlas. Verificar modo Single y probes HTTP en 8080 (startup/liveness `/health`, readiness `/health/ready`). El outbox usa SKIP LOCKED y entrega al menos una vez. Limitar el solapamiento de workers con B1.
+4. Verificar que el override de ACA `/bin/sh -ec` aplica umask 077, escribe el PFX decodificado en la misma ruta que `Certificates__PfxPath` y termina con `exec dotnet AutoCheck.Api.dll`. Confirmar acceso del usuario sin privilegios y firma de prueba sin imprimir argumentos, contraseñas ni PFX. El chequeo siguiente solo comprueba la forma del comando. Docker local usa el ENTRYPOINT original sin override para `--migrate`.
+5. Habilitar HTTPS y leer el FQDN **después** del cambio. Si la nueva revisión sigue arrancando, repetir solo las comprobaciones hasta que esté lista. No avanzar si falla una comprobación.
 
-La tarifa pública en West US 2 para una réplica de 0.5 vCPU y 1 GiB durante 30 días es aproximadamente **US$13.39** si todo el uso se factura como inactivo y **US$46.87** si todo se factura como activo, aplicando la franquicia mensual completa de Consumption a esta aplicación. Los procesos de fondo y las solicitudes pueden aumentar el tiempo activo. El registro ACR Basic cuesta aproximadamente US$5.00 por 30 días según la tarifa pública consultada. La transferencia, los registros y otros servicios se contabilizan aparte.
+```bash
+az containerapp ingress enable -g "$RG" -n "$APP" --type external \
+  --target-port 8080 --transport auto --allow-insecure false -o none
+FQDN=$(az containerapp show -g "$RG" -n "$APP" --query properties.configuration.ingress.fqdn -o tsv)
+test -n "$FQDN"
+API_URL="https://$FQDN"
+echo "API_URL=$API_URL"
+az containerapp show -g "$RG" -n "$APP" -o json | jq -e '
+  .properties.configuration.ingress | .external and (.allowInsecure != true) and .targetPort == 8080'
+az containerapp show -g "$RG" -n "$APP" -o json | jq -e '
+  .properties.template.containers[] | select(.name=="api") |
+  .command == ["/bin/sh","-ec"] and
+  (.args | join(" ") | contains("umask") and contains("AUTOCHECK_SIGNING_PFX_B64")
+    and contains("base64") and contains("exec dotnet") and contains("AutoCheck.Api.dll"))'
+read -rp 'Digest GHCR aprobado (sha256:…): ' DIGEST
+[[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+IMAGE="ghcr.io/eavicioso/autocheck-api@$DIGEST"
+docker --config "$(mktemp -d)" pull "$IMAGE"
+az containerapp update -g "$RG" -n "$APP" --container-name api --image "$IMAGE" \
+  --min-replicas 1 --max-replicas 1 --cpu 0.5 --memory 1Gi \
+  --set-env-vars Workers__Enabled=true Supabase__RealtimePrivate=true \
+  AllowedOrigins=https://autocheck-fe-chi.vercel.app \
+  Certificates__FrontendBaseUrl=https://autocheck-fe-chi.vercel.app \
+  Certificates__PublicBaseUrl="$API_URL" -o none
+az containerapp show -g "$RG" -n "$APP" -o json | jq -e --arg image "$IMAGE" '
+  .properties | .latestReadyRevisionName != null and .latestReadyRevisionName == .latestRevisionName
+  and any(.template.containers[]; .name=="api" and .image==$image)'
+curl -fsS "$API_URL/health" | jq -e '.status=="Healthy"'
+curl -fsS "$API_URL/health/ready" | jq -e '.status=="Ready"'
+```
 
-[Precios de Container Apps](https://azure.microsoft.com/en-us/pricing/details/container-apps/) · [Facturación activa e inactiva](https://learn.microsoft.com/azure/container-apps/billing) · [API de precios minoristas](https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices) · [Cuotas de Container Apps](https://learn.microsoft.com/azure/container-apps/quotas)
+## 3. Desvincular ACR exclusivamente de la aplicación
 
-## Resultado de la evaluación
+Solo tras verificar la imagen pública por digest, firma y salud. Confirmar que ninguna otra función en esta app necesita la identidad y que el rollback cuenta con una imagen GHCR compatible. El administrador hace esta operación para evitar que Azure exija al pipeline la asignación de la identidad vinculada (LinkedAuthorizationFailed). No se elimina ACR, la identidad, B1 ni otra aplicación.
 
-Azure creó `autocheck-api-eval` con entrada interna, identidad administrada para ACR y la imagen del commit `6259130` fijada por digest. La réplica quedó lista con cero reinicios después de pasar las comprobaciones de proceso y de preparación. Esta última consulta AutoCheckBD y verifica que el modelo no tenga migraciones pendientes. Los consumidores del outbox estuvieron desactivados durante la evaluación.
+```bash
+REGISTRY_ID=$(az identity show -g "$RG" -n id-autocheck-registry --query id -o tsv)
+test -n "$REGISTRY_ID"
+az containerapp registry remove -g "$RG" -n "$APP" --server acrautocheckitvprod.azurecr.io -o none
+az containerapp identity remove -g "$RG" -n "$APP" --user-assigned "$REGISTRY_ID" -o none
+az containerapp show -g "$RG" -n "$APP" -o json | jq -e --arg id "$REGISTRY_ID" '
+  ((.identity.userAssignedIdentities // {}) | has($id) | not) and
+  all(.properties.configuration.registries[]?; .server != "acrautocheckitvprod.azurecr.io")'
+curl -fsS "$API_URL/health/ready" | jq -e '.status=="Ready"'
+```
 
-Después de la comprobación se redujo el mínimo a cero y se mantuvo la entrada interna. Esta prueba verifica que el contenedor puede arrancar y conectarse a Supabase desde Azure. El lanzamiento público y la aceptación funcional siguen pendientes.
+## 4. Variables de producción y corte
 
-## Aceptación y reversión
+En la misma sesión, configurar GitHub. El último comando solicita la conexión Npgsql por entrada oculta. Usar el login migrador de AutoCheckBD, separado del runtime, con conexión directa o Session Pooler en 5432. Ejemplo de estructura para pooler:
 
-Antes de asignar tráfico, verificar que la revisión está lista, PostgreSQL y el contrato de autenticación responden, y el outbox se procesa con la réplica activa. Antes de abrir el servicio, restablecer el mínimo de una réplica, habilitar los workers y confirmar la invalidación privada de extremo a extremo. Probar los tres roles, pago sandbox, Realtime, correo, Gemini, PDF firmado y QR desde el frontend alojado. Ejecutar PA-01 a PA-13 y los umbrales de RS-08 con sus proveedores configurados. Conservar evidencia de la versión del contenedor y del entorno comprobado.
+```text
+Host=<host-session>;Port=5432;Database=postgres;Username=<login-migrador>.<project-ref>;Password=<secreto>;SSL Mode=VerifyFull;Root Certificate=/app/certs/supabase-prod-ca-2021.crt;Minimum Pool Size=0;Maximum Pool Size=2;Timeout=15;Command Timeout=120
+```
 
-Registrar el modo de revisión y el digest de la imagen anterior antes de desplegar. En modo único, reversión mediante redespliegue de la imagen anterior compatible fijada por digest, esperando que la revisión quede lista antes de servir tráfico. En modo múltiple, mantener la revisión anterior compatible activa, validar la nueva y reasignar el 100 % del tráfico a la anterior si se revierte. Desactivar la revisión descartada tras confirmar la recuperación. Las migraciones aditivas siguen el procedimiento separado de respaldo y recuperación de PostgreSQL.
+```bash
+AZURE_CLIENT_ID="$CLIENT"
+AZURE_TENANT_ID="$TENANT"
+AZURE_SUBSCRIPTION_ID="$SUB"
+AZURE_RESOURCE_GROUP="$RG"
+AZURE_CONTAINER_APP="$APP"
+for key in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RESOURCE_GROUP AZURE_CONTAINER_APP API_URL; do
+  gh variable set "$key" -R "$REPO" --env production --body "${!key}"
+done
+gh secret set POSTGRES_MIGRATIONS -R "$REPO" --env production
+gh workflow run deploy-production.yml -R "$REPO" --ref main
+```
 
-[Revisiones en Container Apps](https://learn.microsoft.com/azure/container-apps/revisions) · [Comprobaciones de salud](https://learn.microsoft.com/azure/container-apps/health-probes)
+Esperar el workflow verde. En Vercel Production ajustar `AUTOCHECK_API_URL` al valor real de `API_URL`, `NEXT_PUBLIC_SUPABASE_REALTIME_PRIVATE=true` y redesplegar. Conservar la integración Git con main. Comprobar `/api/health/backend`, autenticación por rol, Realtime privado, outbox, correo, Atlas, Gemini, PDF y QR (PA-01 a PA-13). Conservar B1 durante la comprobación. No declarar el corte hasta validar el origen efectivo.
+
+## Operación y recuperación
+
+[Deploy Production](../.github/workflows/deploy-production.yml) usa el SHA del push verde de Backend CI. La ejecución manual sin input también exige CI verde de main. Solo se aplica SQL aditivo revisado, con respaldo verificado si hay cambios. Bloquear cambios destructivos en revisión. La etiqueta main identifica la publicación más reciente, no necesariamente la revisión que atiende tráfico. Integrar primero la API y esperar su despliegue antes de integrar consumidores nuevos en Vercel.
+
+Para volver a una imagen GHCR ya publicada, usar el digest anterior del resumen. Verificar compatibilidad con el esquema actual. Se omiten build y migraciones, se mantiene la configuración de workers y se comprueba la revisión y ambos endpoints. No se revierte SQL. Si falla la actualización, el workflow intenta recuperar la imagen previa cuando el destino fallido sigue siendo el actual. Ante cancelación, timeout o pérdida de acceso comprobar ACA y ejecutar la recuperación manual si corresponde.
+
+```bash
+read -rp 'Digest anterior (sha256:…): ' PREVIOUS
+[[ "$PREVIOUS" =~ ^sha256:[a-f0-9]{64}$ ]]
+gh workflow run deploy-production.yml -R EAVicioso/autocheck-api --ref main -f rollback_image_digest="$PREVIOUS"
+```
+
+Referencias de Azure sobre [revisiones](https://learn.microsoft.com/azure/container-apps/revisions), [registro](https://learn.microsoft.com/cli/azure/containerapp/registry) e [identidades](https://learn.microsoft.com/cli/azure/containerapp/identity).
