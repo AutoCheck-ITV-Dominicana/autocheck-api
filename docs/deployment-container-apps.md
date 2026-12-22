@@ -4,7 +4,7 @@ Destino aprobado por el equipo para el prototipo (RD-05 requiere registrar la ex
 
 ## 1. Identidad y permisos
 
-Ejecutar una vez en Bash con Azure CLI, jq, Docker y gh autenticados. En GitHub, crear el environment `production` de `EAVicioso/autocheck-api`, restringido a la rama `main`, sin tags. Mantener las protecciones y revisión humana de main. Verificar en [OIDC](https://docs.github.com/en/actions/reference/security/oidc) que el subject predeterminado incluya los IDs del propietario y repositorio. Si hay plantilla personalizada, usar el subject exacto del environment. No crear un secreto de cliente.
+Ejecutar una vez en Bash con Azure CLI, jq, Docker y gh autenticados. En GitHub, crear el environment `production` de `AutoCheck-ITV-Dominicana/autocheck-api`, restringido a la rama `main`, sin tags. Mantener las protecciones y revisión humana de main. Verificar en [OIDC](https://docs.github.com/en/actions/reference/security/oidc) la plantilla efectiva de la organización y del repositorio. Usar el subject exacto emitido para el environment `production`; no asumir que conserva el propietario anterior. Coordinar la actualización de la credencial existente sin imprimir tokens. No crear un secreto de cliente.
 
 ```bash
 set -euo pipefail
@@ -14,7 +14,7 @@ RG=rg-autocheck-prod
 APP=autocheck-api
 ENVIRONMENT=cae-autocheck-prod
 ID=id-autocheck-deploy
-REPO=EAVicioso/autocheck-api
+REPO=AutoCheck-ITV-Dominicana/autocheck-api
 az account set --subscription "$SUB"
 test "$(az account show --query tenantId -o tsv)" = "$TENANT"
 GROUP="/subscriptions/$SUB/resourceGroups/$RG"
@@ -23,9 +23,11 @@ ENV_SCOPE="$GROUP/providers/Microsoft.App/managedEnvironments/$ENVIRONMENT"
 az identity create -g "$RG" -n "$ID" -l westus2 -o none
 CLIENT=$(az identity show -g "$RG" -n "$ID" --query clientId -o tsv)
 PID_AZ=$(az identity show -g "$RG" -n "$ID" --query principalId -o tsv)
+read -rp 'Subject OIDC exacto emitido por GitHub para production: ' OIDC_SUBJECT
+test -n "$OIDC_SUBJECT"
 az identity federated-credential create -g "$RG" --identity-name "$ID" \
   -n github-autocheck-production --issuer https://token.actions.githubusercontent.com \
-  --subject 'repo:EAVicioso@204635323/autocheck-api@1436549848:environment:production' \
+  --subject "$OIDC_SUBJECT" \
   --audiences api://AzureADTokenExchange -o none
 az role definition create --role-definition "{
   \"Name\":\"AutoCheck ACA Deployer\",\"IsCustom\":true,
@@ -68,7 +70,7 @@ az containerapp show -g "$RG" -n "$APP" -o json | jq -e '
     and contains("base64") and contains("exec dotnet") and contains("AutoCheck.Api.dll"))'
 read -rp 'Digest GHCR aprobado (sha256:…): ' DIGEST
 [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
-IMAGE="ghcr.io/eavicioso/autocheck-api@$DIGEST"
+IMAGE="ghcr.io/autocheck-itv-dominicana/autocheck-api@$DIGEST"
 docker --config "$(mktemp -d)" pull "$IMAGE"
 SUFFIX="init-$(date +%s)"
 az containerapp update -g "$RG" -n "$APP" --container-name api --image "$IMAGE" --revision-suffix "$SUFFIX" \
@@ -133,7 +135,7 @@ Para volver a una imagen GHCR ya publicada, usar el digest anterior del resumen.
 ```bash
 read -rp 'Digest anterior (sha256:…): ' PREVIOUS
 [[ "$PREVIOUS" =~ ^sha256:[a-f0-9]{64}$ ]]
-gh workflow run deploy-production.yml -R EAVicioso/autocheck-api --ref main -f rollback_image_digest="$PREVIOUS"
+gh workflow run deploy-production.yml -R AutoCheck-ITV-Dominicana/autocheck-api --ref main -f rollback_image_digest="$PREVIOUS"
 ```
 
 Referencias de Azure sobre [revisiones](https://learn.microsoft.com/azure/container-apps/revisions), [registro](https://learn.microsoft.com/cli/azure/containerapp/registry) e [identidades](https://learn.microsoft.com/cli/azure/containerapp/identity).
