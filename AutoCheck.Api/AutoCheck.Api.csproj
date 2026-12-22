@@ -20,7 +20,7 @@
     <PackageReference Include="Scalar.AspNetCore" Version="2.20.0" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
     <PackageReference Include="QRCoder" Version="1.7.0" />
-    <PackageReference Include="Google.GenAI" Version="1.27.0" />
+    <PackageReference Include="Google.GenAI" Version="2.7.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
