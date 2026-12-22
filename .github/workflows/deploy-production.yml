@@ -24,7 +24,7 @@ env:
 jobs:
   publish:
     if: >-
-      github.repository == 'EAVicioso/autocheck-api' &&
+      github.repository == 'AutoCheck-ITV-Dominicana/autocheck-api' &&
       github.ref == 'refs/heads/main' && !inputs.rollback_image_digest &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event.workflow_run.event == 'push' &&
@@ -80,7 +80,7 @@ jobs:
   deploy:
     needs: publish
     if: >-
-      !cancelled() && github.repository == 'EAVicioso/autocheck-api' &&
+      !cancelled() && github.repository == 'AutoCheck-ITV-Dominicana/autocheck-api' &&
       github.ref == 'refs/heads/main' &&
       (needs.publish.result == 'success' ||
        (github.event_name == 'workflow_dispatch' && inputs.rollback_image_digest != ''))
