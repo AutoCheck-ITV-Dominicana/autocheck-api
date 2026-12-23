@@ -18,7 +18,7 @@ defaults:
   run:
     shell: bash
 env:
-  IMAGE: ghcr.io/eavicioso/autocheck-api
+  IMAGE: ghcr.io/autocheck-itv-dominicana/autocheck-api
   SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
 
 jobs:
