@@ -14,7 +14,8 @@ RG=rg-autocheck-prod
 APP=autocheck-api
 ENVIRONMENT=cae-autocheck-prod
 ID=id-autocheck-deploy
-REPO=AutoCheck-ITV-Dominicana/autocheck-api
+REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+[[ "$REPO" == "AutoCheck-ITV-Dominicana/autocheck-api" ]]
 az account set --subscription "$SUB"
 test "$(az account show --query tenantId -o tsv)" = "$TENANT"
 GROUP="/subscriptions/$SUB/resourceGroups/$RG"
@@ -47,6 +48,8 @@ echo "AZURE_CLIENT_ID=$CLIENT"
 El grupo delimita dónde se puede asignar el rol. Las asignaciones se limitan a la aplicación y a su entorno. El permiso de unión en el entorno evita LinkedAuthorizationFailed. Si ya existe el rol, actualizar su definición conservando su ID. Esperar la propagación de RBAC antes de probar.
 
 ## 2. Preparar GHCR y la primera revisión
+
+GHCR requiere el nombre de imagen en minúsculas: el repositorio de GitHub conserva su capitalización, pero la imagen es `ghcr.io/autocheck-itv-dominicana/autocheck-api`.
 
 1. En GitHub permitir Actions, escritura de paquetes solo al job de publicación y acceso del repositorio al paquete. Tras integrar el workflow, el primer push verde publica en GHCR. Si el paquete está privado, el pull anónimo fallará antes de migrar. Revisar el digest y el escaneo, vincular el paquete al repositorio y en Packages → autocheck-api → Package settings cambiar a Public una sola vez. La operación es irreversible. Usar solo imágenes auditadas.
 2. Comprobar previamente que la BD es compatible con el digest inicial. Para esta transición elegir una versión ya compatible, sin DDL pendiente. Si faltan migraciones detener el corte y revisar SQL, respaldo y destino. No mezclar cambios de esquema con el arranque inicial de ACA.
@@ -135,7 +138,7 @@ Para volver a una imagen GHCR ya publicada, usar el digest anterior del resumen.
 ```bash
 read -rp 'Digest anterior (sha256:…): ' PREVIOUS
 [[ "$PREVIOUS" =~ ^sha256:[a-f0-9]{64}$ ]]
-gh workflow run deploy-production.yml -R AutoCheck-ITV-Dominicana/autocheck-api --ref main -f rollback_image_digest="$PREVIOUS"
+gh workflow run deploy-production.yml -R "$REPO" --ref main -f rollback_image_digest="$PREVIOUS"
 ```
 
 Referencias de Azure sobre [revisiones](https://learn.microsoft.com/azure/container-apps/revisions), [registro](https://learn.microsoft.com/cli/azure/containerapp/registry) e [identidades](https://learn.microsoft.com/cli/azure/containerapp/identity).
