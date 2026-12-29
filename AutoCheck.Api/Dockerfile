@@ -21,5 +21,7 @@ RUN dotnet publish "AutoCheck.Api.csproj" -c $BUILD_CONFIGURATION --no-restore -
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+# Keep the public Supabase CA at the path used by Npgsql migration connections.
+COPY --from=build /src/certs/supabase-prod-ca-2021.crt /app/certs/supabase-prod-ca-2021.crt
 USER $APP_UID
 ENTRYPOINT ["dotnet", "AutoCheck.Api.dll"]

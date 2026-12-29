@@ -153,6 +153,9 @@ jobs:
           docker run -d --name autocheck-ci -p 8080:8080 -e Workers__Enabled=false -e 'ConnectionStrings__Postgres=Host=127.0.0.1;Database=autocheck_tests_contract;Username=postgres' autocheck-api:ci
           trap 'docker logs autocheck-ci; docker rm -f autocheck-ci' EXIT
           python scripts/wait-http.py http://127.0.0.1:8080/health
+          docker exec autocheck-ci sh -c 'test -s /app/certs/supabase-prod-ca-2021.crt && test -r /app/certs/supabase-prod-ca-2021.crt'
+          docker cp autocheck-ci:/app/certs/supabase-prod-ca-2021.crt "$RUNNER_TEMP/supabase-ca.crt"
+          cmp certs/supabase-prod-ca-2021.crt "$RUNNER_TEMP/supabase-ca.crt"
   dependency-review:
     runs-on: ubuntu-latest
     timeout-minutes: 10
