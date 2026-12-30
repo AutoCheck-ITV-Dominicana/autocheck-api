@@ -82,7 +82,9 @@ az containerapp update -g "$RG" -n "$APP" --container-name api --image "$IMAGE" 
   AllowedOrigins=https://autocheck-fe-chi.vercel.app \
   Certificates__FrontendBaseUrl=https://autocheck-fe-chi.vercel.app \
   Certificates__PublicBaseUrl="$API_URL" -o none
-az containerapp revision show -g "$RG" -n "$APP" --revision "$APP--$SUFFIX" -o json | jq -e --arg image "$IMAGE" '
+REVISION=$(az containerapp show -g "$RG" -n "$APP" -o json | jq -er --arg image "$IMAGE" '
+  .properties | select(any(.template.containers[]; .name=="api" and .image==$image)) | .latestRevisionName')
+az containerapp revision show -g "$RG" -n "$APP" --revision "$REVISION" -o json | jq -e --arg image "$IMAGE" '
   .properties | .active == true and .runningState == "Running" and .healthState == "Healthy"
   and any(.template.containers[]; .name=="api" and .image==$image)'
 curl -fsS "$API_URL/health" | jq -e '.status=="Healthy"'
@@ -129,7 +131,7 @@ Esperar el workflow verde. En Vercel Production ajustar `AUTOCHECK_API_URL` al v
 
 ## Operación y recuperación
 
-Cada ejecución usa `r<run_id>-<run_attempt>` y reserva `-rb` para la recuperación automática del mismo intento. Se consulta la revisión por nombre y se verifica actividad, estado Running, salud Healthy e imagen exacta del contenedor api. Ambos endpoints deben responder HTTP 200 con el estado esperado. Azure puede devolver `latestReadyRevisionName=null` incluso con la revisión activa y saludable.
+Cada ejecución usa `r<run_id>-<run_attempt>` y reserva `-rb` para la recuperación automática del mismo intento. El sufijo solicitado puede diferir del nombre efectivo. Se obtiene `properties.latestRevisionName` de la aplicación con el digest solicitado, se consulta esa revisión por nombre y se verifica actividad, estado Running, salud Healthy e imagen exacta del contenedor api. Ambos endpoints deben responder HTTP 200 con el estado esperado. Azure puede devolver `latestReadyRevisionName=null` incluso con la revisión activa y saludable.
 
 [Deploy Production](../.github/workflows/deploy-production.yml) usa el SHA del push verde de Backend CI. La ejecución manual sin input también exige CI verde de main. Solo se aplica SQL aditivo revisado, con respaldo verificado si hay cambios. Bloquear cambios destructivos en revisión. La etiqueta main identifica la publicación más reciente, no necesariamente la revisión que atiende tráfico. Integrar primero la API y esperar su despliegue antes de integrar consumidores nuevos en Vercel.
 

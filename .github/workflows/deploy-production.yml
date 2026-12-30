@@ -156,19 +156,30 @@ jobs:
               -w '%{http_code}' "$API_URL/$1") || return 1
             [[ "$code" == 200 ]] && jq -e --arg expected "$2" '.status == $expected' "$RUNNER_TEMP/health.json"
           }
+          # ACA can report a different name from the requested suffix, even on a successful update.
+          target_revision() {
+            az containerapp show -g "$RG" -n "$APP" -o json |
+              jq -er --arg image "$1" '.properties |
+                select(.configuration.activeRevisionsMode == "Single"
+                  and any(.template.containers[]; .name == "api" and .image == $image))
+                | .latestRevisionName | select(type == "string" and length > 0)'
+          }
           rollout() {
-            local target="$1" revision="$APP--$2"
-            echo "Checking $revision" >> "$GITHUB_STEP_SUMMARY"
+            local target="$1" revision
             az containerapp update -g "$RG" -n "$APP" --container-name api \
               --image "$target" --revision-suffix "$2" -o none || return 1
             for attempt in {1..36}; do
-              if az containerapp revision show -g "$RG" -n "$APP" --revision "$revision" -o json |
+              if revision=$(target_revision "$target") &&
+                az containerapp revision show -g "$RG" -n "$APP" --revision "$revision" -o json |
                 jq -e --arg name "$revision" --arg image "$target" '
                   .name == $name and (.properties |
                     .active == true and .runningState == "Running" and .healthState == "Healthy"
                     and any(.template.containers[]; .name == "api" and .image == $image))' >/dev/null; then
                 probe health Healthy || return 1
                 probe health/ready Ready || return 1
+                # Reject a concurrent change during the HTTP checks.
+                [[ "$(target_revision "$target")" == "$revision" ]] || return 1
+                echo "Verified $revision ($target)" >> "$GITHUB_STEP_SUMMARY"
                 return 0
               fi
               sleep 5
@@ -177,8 +188,7 @@ jobs:
           }
           if ! rollout "$IMAGE@$DIGEST" "$suffix"; then
             echo "::error::Rollout failed. Checking whether recovery is necessary."
-            current=$(az containerapp show -g "$RG" -n "$APP" --query properties.latestRevisionName -o tsv)
-            if [[ "$current" == "$APP--$suffix" && "$IMAGE@$DIGEST" != "$PREVIOUS" ]]; then
+            if [[ "$IMAGE@$DIGEST" != "$PREVIOUS" ]] && target_revision "$IMAGE@$DIGEST" >/dev/null; then
               rollout "$PREVIOUS" "$suffix-rb" || { echo "::error::Recovery failed"; exit 1; }
               echo "Recovered $PREVIOUS" >> "$GITHUB_STEP_SUMMARY"
             fi
