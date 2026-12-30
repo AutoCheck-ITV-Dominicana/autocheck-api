@@ -187,10 +187,7 @@ jobs:
             return 1
           }
           if ! rollout "$IMAGE@$DIGEST" "$suffix"; then
-            echo "::error::Rollout failed. Checking whether recovery is necessary."
-            if [[ "$IMAGE@$DIGEST" != "$PREVIOUS" ]] && target_revision "$IMAGE@$DIGEST" >/dev/null; then
-              rollout "$PREVIOUS" "$suffix-rb" || { echo "::error::Recovery failed"; exit 1; }
-              echo "Recovered $PREVIOUS" >> "$GITHUB_STEP_SUMMARY"
-            fi
+            echo "::error::Rollout failed. Inspect the current revision and coordinate manual recovery."
+            echo "Rollout failed. Inspect ACA and coordinate manual recovery; previous image: $PREVIOUS" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
